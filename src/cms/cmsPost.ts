@@ -67,6 +67,8 @@ export interface CmsPostJson {
   /** Full instant, for ordering posts published on the same day. */
   publishAt: string;
   updatedAt?: string;
+  /** YYYY-MM-DD of updatedAt in the post's own time zone, like `date`. */
+  updated?: string;
   markdown: string;
   readTime?: string;
   author?: string;
@@ -225,6 +227,7 @@ export function rowToPost(row: CmsRow, removed: string[] = []): CmsPostJson {
     date: dateInZone(publishAt, row.time_zone || 'Asia/Kolkata'),
     publishAt: new Date(publishAt).toISOString(),
     updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : undefined,
+    updated: row.updated_at ? dateInZone(row.updated_at, row.time_zone || 'Asia/Kolkata') : undefined,
     markdown: blocksToMarkdown(row.content ?? [], row.faq ?? [], removed),
     readTime: row.read_time?.trim() || undefined,
     author: row.author?.trim() || undefined,

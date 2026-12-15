@@ -45,12 +45,17 @@ function writePage(file, { head, appHtml }) {
 // Every sitemap URL must be indexable and declare itself as canonical. A route
 // marked indexable: false is checked the other way round — it has to be
 // noindex, so a page meant to stay out of the index cannot quietly enter it.
-function assertIndexable(routePath, head, indexable = true) {
+function assertIndexable(routePath, head, indexable = true, lastmod) {
   if (!indexable) {
     if (!head.includes('noindex')) {
       throw new Error(`Route ${routePath} is listed as non-indexable but is not marked noindex`);
     }
     return;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lastmod ?? '')) {
+    throw new Error(
+      `Route ${routePath} has no content date for the sitemap's <lastmod> (src/ssr/routes.ts)`
+    );
   }
   const canonical = `<link rel="canonical" href="${SITE_BASE_URL}${routePath}"/>`;
   if (!head.includes(canonical)) {
@@ -100,7 +105,7 @@ for (const route of routes) {
 
   const result = render(route.path);
   if (result.notFound) throw new Error(`Route ${route.path} rendered the not-found page`);
-  assertIndexable(route.path, result.head, route.indexable !== false);
+  assertIndexable(route.path, result.head, route.indexable !== false, route.lastmod);
   assertNoExternalLinks(route.path, result.appHtml);
   writePage(outputFileFor(route.path), result);
 }

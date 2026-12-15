@@ -24,22 +24,51 @@ const STATIC_PATHS = [
   '/about',
 ];
 
-/** Static pages whose content date is known, for the sitemap's <lastmod>. */
+/**
+ * The day each static page's own content last changed, for the sitemap's
+ * <lastmod>. Never the build date: a page's date moves only when its copy,
+ * title, description or layout does. Changes to the shared header, footer and
+ * closing band don't count, nor do code-only edits (JSON-LD URL moves, refactors).
+ * When you change a page, set its date here. The prerender step fails the
+ * build if an indexable page has no date.
+ *
+ * Dates checked against git history on 2026-12-15:
+ */
 const STATIC_LASTMOD: Record<string, string> = {
-  // Redesign steps 1-4, live on 2026-10-26
-  '/': '2026-10-26',
-  // Renamed from /catalogue (Our Solutions) and rewritten on 2026-10-30
-  '/our-solutions': '2026-10-30',
-  '/case-studies': '2026-10-26',
+  // Redesign and retired service names, 2026-11-24
+  '/': '2026-11-24',
+  // Redesigned with the new menu and FAQ cards, 2026-11-24
+  '/our-solutions': '2026-11-24',
+  // Meta title, 2026-10-30
+  '/configure': '2026-10-30',
+  // Card template and "Results are self-reported" line, 2026-11-24
+  '/case-studies': '2026-11-24',
+  // Unchanged since the redesign steps of 2026-10-26
   '/how-we-work': '2026-10-26',
-  '/insights': '2026-10-26',
-  // Rebuilt from the developer handoff dated 2026-11-19
-  '/how-to-engage': '2026-11-20',
-  // Rebuilt from the developer handoff dated 2026-11-23
-  '/security': '2026-11-23',
-  // Rebuilt from the developer handoff dated 2026-11-23
+  // The page's own copy; the newest article's date wins when later (below)
+  '/insights': '2026-11-24',
+  // Own meta title and description, 2026-10-30
+  '/contact': '2026-10-30',
+  // Rebuilt from the 2026-11-19 handoff, then FAQ cards, 2026-11-24
+  '/how-to-engage': '2026-11-24',
+  // Rebuilt from the 2026-11-23 handoff, then structure and FAQ cards, 2026-11-24
+  '/security': '2026-11-24',
+  // Rebuilt from the 2026-11-23 handoff, 2026-11-24
   '/about': '2026-11-24',
 };
+
+/** The later of two YYYY-MM-DD dates; either may be missing. */
+function laterDate(a?: string, b?: string): string | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  return a > b ? a : b;
+}
+
+/** The listing shows every article card, so it changes when a post is published. */
+function insightsLastmod(): string | undefined {
+  const newestPost = PUBLISHED_POSTS.map(post => post.isoDate).filter(Boolean).sort().pop();
+  return laterDate(STATIC_LASTMOD['/insights'], newestPost);
+}
 
 export interface PrerenderRoute {
   path: string;
@@ -54,7 +83,10 @@ export interface PrerenderRoute {
 
 export function getPrerenderRoutes(): PrerenderRoute[] {
   return [
-    ...STATIC_PATHS.map(path => ({ path, lastmod: STATIC_LASTMOD[path] })),
+    ...STATIC_PATHS.map(path => ({
+      path,
+      lastmod: path === '/insights' ? insightsLastmod() : STATIC_LASTMOD[path],
+    })),
     // Menu targets whose content isn't written yet: rendered so a direct visit
     // gets a page, but noindex and left out of the sitemap until they're real.
     ...PLACEHOLDER_PAGES.map(page => ({ path: page.href, indexable: false })),

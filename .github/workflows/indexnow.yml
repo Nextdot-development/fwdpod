@@ -1,0 +1,38 @@
+# Submit the URLs each deploy changed to IndexNow (Bing and the other IndexNow
+# engines), as soon as the deploy is live on fwdpod.com.
+#
+# Vercel reports every Production deployment to GitHub, including the ones the
+# CMS starts with its deploy hook. When one reaches "success", this runs
+# scripts/indexnow-submit.mjs, which reads the list the build wrote
+# (https://fwdpod.com/indexnow-changes.json) and submits only fwdpod.com URLs.
+# Preview deployments are ignored.
+name: IndexNow
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Submit changed URLs
+        run: node scripts/indexnow-submit.mjs
+        env:
+          DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url }}
