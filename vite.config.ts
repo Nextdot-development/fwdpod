@@ -74,6 +74,10 @@ export default defineConfig(({ isSsrBuild, mode }) => {
 
   return {
     base: '/',
+    // /staging/* pages: built locally and on preview deploys, never in production
+    define: {
+      __STAGING_PAGES__: JSON.stringify(process.env.VERCEL_ENV !== 'production'),
+    },
     plugins: [react(), tailwindcss(), copyDotfiles, adminDevFallback, formApiDev],
     resolve: {
       alias: {
