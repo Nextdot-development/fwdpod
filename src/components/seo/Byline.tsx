@@ -8,11 +8,12 @@ export interface BylinePerson {
 }
 
 export interface BylineProps {
-  author: BylinePerson & { href: string };
+  /** Linked when it has an href, plain text otherwise. */
+  author: BylinePerson;
   reviewer?: BylinePerson;
   /** YYYY-MM-DD */
   published: string;
-  /** YYYY-MM-DD; shown only when it is after the published date. */
+  /** YYYY-MM-DD. Always shown; the published date stands in when it is absent. */
   updated?: string;
 }
 
@@ -30,16 +31,14 @@ function PersonLink({ person }: { person: BylinePerson }) {
 export default function Byline({ author, reviewer, published, updated }: BylineProps) {
   if (hasMissingFact(author, published, updated)) return null;
   const showReviewer = reviewer && isFilled(reviewer.name) && !hasMissingFact(reviewer);
-  const showUpdated = Boolean(updated && updated > published);
+  const lastUpdated = updated || published;
 
   return (
     <p data-component="byline" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#555555]">
       <span>By <PersonLink person={author} /></span>
       {showReviewer && <span>Reviewed by <PersonLink person={reviewer} /></span>}
       <span>Published <time dateTime={published}>{formatLongDate(published)}</time></span>
-      {showUpdated && (
-        <span>Last updated <time dateTime={updated}>{formatLongDate(updated!)}</time></span>
-      )}
+      <span>Last updated <time dateTime={lastUpdated}>{formatLongDate(lastUpdated)}</time></span>
     </p>
   );
 }

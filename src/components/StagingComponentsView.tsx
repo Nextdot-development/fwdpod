@@ -107,6 +107,8 @@ export default function StagingComponentsView() {
           published="2026-11-24"
           updated="2026-12-13"
         />
+        <p className="text-xs text-[#555555]">No author link, and updated on the day it was published:</p>
+        <Byline author={{ name: 'Sample Author' }} published="2026-12-13" updated="2026-12-13" />
       </Demo>
 
       <Demo n={3} name="Key facts table" note="Scrolls sideways on narrow screens.">

@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import { h2Class, sectionClass } from '../marketing/ui';
 import { hasMissingFact, isFilled } from './rules';
 
@@ -7,15 +8,18 @@ export interface Source {
 }
 
 /**
- * The page's sources, at the end of the page: each label with its URL.
+ * The page's sources, at the end of the page: each label with its URL, the
+ * URL a link that opens in a new tab.
  *
- * The URL is printed as text, not a link: the site's articles don't link off
- * fwdpod.com (the build fails on an external link in /insights), and a
- * written-out URL still names the source.
+ * Under /insights/ the URL stays plain text: articles don't link off
+ * fwdpod.com, and the build fails on an external link there
+ * (scripts/prerender.mjs). A written-out URL still names the source.
  */
 export default function SourcesList({ sources, id = 'sources' }: { sources: Source[]; id?: string }) {
+  const { pathname } = useLocation();
   const complete = sources.filter(source => isFilled(source.label) && isFilled(source.url) && !hasMissingFact(source));
   if (complete.length === 0) return null;
+  const linkUrls = !pathname.startsWith('/insights/');
 
   return (
     <section data-component="sources" aria-labelledby={`${id}-heading`} className={sectionClass}>
@@ -25,7 +29,20 @@ export default function SourcesList({ sources, id = 'sources' }: { sources: Sour
           <li key={source.url}>
             <span className="text-[#0A0A0A]">{source.label}</span>
             {': '}
-            <cite className="not-italic break-all">{source.url}</cite>
+            <cite className="not-italic break-all">
+              {linkUrls ? (
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#0066FF] hover:underline underline-offset-2"
+                >
+                  {source.url}
+                </a>
+              ) : (
+                source.url
+              )}
+            </cite>
           </li>
         ))}
       </ol>

@@ -22,8 +22,8 @@ import type { TestimonialRecord } from '../src/content/testimonials';
 import { STAGING_PAGES_ENABLED } from '../src/config/staging';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const html = (component: ComponentType<any>, props: Record<string, unknown>) =>
-  renderToStaticMarkup(createElement(MemoryRouter, null, createElement(component, props)));
+const html = (component: ComponentType<any>, props: Record<string, unknown>, path = '/') =>
+  renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] }, createElement(component, props)));
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ') + '.';
 const facts = (n: number) => Array.from({ length: n }, (_, i) => ({ fact: `Fact ${i}`, value: `Value ${i}` }));
@@ -57,9 +57,19 @@ test('byline: author link, optional reviewer, dates as text inside <time>', () =
   assert.match(out, /Reviewed by <a [^>]*href="\/team\/rev"[^>]*>Rev Viewer<\/a>/);
   assert.match(out, /Published <time datetime="2026-11-24">24 November 2026<\/time>/i);
   assert.match(out, /Last updated <time datetime="2026-12-13">13 December 2026<\/time>/i);
-  const noReviewer = html(Byline, { author: { name: 'A', href: '/a' }, published: '2026-12-13', updated: '2026-12-13' });
-  assert.doesNotMatch(noReviewer, /Reviewed by|Last updated/);
   assert.equal(formatLongDate('2026-01-05'), '5 January 2026');
+});
+
+test('byline: author without a link is plain text; "Last updated" always shows', () => {
+  // Updated equals published: both dates still shown
+  const same = html(Byline, { author: { name: 'Ann Author' }, published: '2026-12-13', updated: '2026-12-13' });
+  assert.match(same, /By <span[^>]*>Ann Author<\/span>/);
+  assert.doesNotMatch(same, /<a |Reviewed by/);
+  assert.match(same, /Published <time datetime="2026-12-13">13 December 2026<\/time>/i);
+  assert.match(same, /Last updated <time datetime="2026-12-13">13 December 2026<\/time>/i);
+  // No updated date given: the published date stands in
+  const noUpdated = html(Byline, { author: { name: 'Ann Author' }, published: '2026-11-24' });
+  assert.match(noUpdated, /Last updated <time datetime="2026-11-24">24 November 2026<\/time>/i);
 });
 
 test('key facts: a real table with <th>, 5-8 rows, in a sideways-scrolling box', () => {
@@ -159,11 +169,29 @@ test('call to action: button and link go to the targets in cta-settings', () => 
   assert.equal(CTA_SETTINGS.pricingHref, '/how-to-engage');
 });
 
-test('sources list: label and URL as text, no outbound links', () => {
-  const out = html(SourcesList, { sources: [{ label: 'Spec', url: 'https://example.com/spec' }] });
-  assert.match(out, /<li><span[^>]*>Spec<\/span>: <cite[^>]*>https:\/\/example.com\/spec<\/cite><\/li>/);
-  assert.doesNotMatch(out, /<a /);
+test('sources list: each URL is a link that opens in a new tab', () => {
+  const sources = [{ label: 'Spec', url: 'https://example.com/spec' }, { label: 'Guide', url: 'https://example.org/guide' }];
+  const out = html(SourcesList, { sources }, '/staging/components');
+  for (const { label, url } of sources) {
+    const link = out.match(new RegExp(`<li><span[^>]*>${label}</span>: <cite[^>]*>(<a [^>]*>)${url}</a></cite></li>`));
+    assert.ok(link, `${label} is not rendered as a link`);
+    assert.match(link[1], new RegExp(`href="${url}"`));
+    assert.match(link[1], /target="_blank"/);
+    assert.match(link[1], /rel="noopener noreferrer"/);
+  }
   assert.equal(html(SourcesList, { sources: [] }), '');
+});
+
+test('sources list: plain-text URLs on /insights pages, so articles keep no external links', () => {
+  const sources = [{ label: 'Spec', url: 'https://example.com/spec' }];
+  for (const path of ['/insights/what-is-mcp', '/insights/category/agentic-ai']) {
+    const out = html(SourcesList, { sources }, path);
+    assert.match(out, /<li><span[^>]*>Spec<\/span>: <cite[^>]*>https:\/\/example.com\/spec<\/cite><\/li>/, path);
+    assert.doesNotMatch(out, /<a /, path);
+  }
+  // The same check the build runs on /insights pages (scripts/prerender.mjs) finds nothing
+  const out = html(SourcesList, { sources }, '/insights/what-is-mcp');
+  assert.deepEqual([...out.matchAll(/<a\s[^>]*href="(https?:\/\/[^"]+)"/g)], []);
 });
 
 test('staging pages are off outside a Vite build', () => {
