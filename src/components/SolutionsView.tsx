@@ -15,6 +15,8 @@ import {
   PILOT_LENGTH,
 } from '../content/business-facts';
 import { trackCtaClick } from '../utils/analytics';
+import ReleaseDefinitions from './ReleaseDefinitions';
+import PodTable from './PodTable';
 
 // ── Page metadata ────────────────────────────────────────────────────────────
 const PAGE_TITLE = 'Our Solutions: AI Engineering at Every Layer | Fwdpod';
@@ -94,16 +96,18 @@ interface SolutionsViewProps {
 }
 
 // ── One layer or cross-cutting band, with the doc's copy ─────────────────────
-function SolutionBlock({ item }: { item: SolutionSection }) {
+// Under its own H2 (Specialists): headingLevel 3, and no "Layer n ·" label
+function SolutionBlock({ item, headingLevel = 2, showKicker = true }: { item: SolutionSection; headingLevel?: 2 | 3; showKicker?: boolean }) {
   const headingId = `${item.id}-heading`;
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const label = 'text-[10px] font-mono uppercase tracking-wider text-[#0066FF]';
   return (
     <section id={item.id} aria-labelledby={headingId} className="scroll-mt-24 border border-zinc-200/85 rounded-3xl p-6 md:p-10 space-y-6">
       <div className="space-y-2">
-        <h2 id={headingId} className="text-2xl md:text-3xl font-display font-medium tracking-tight text-[#0A0A0A]">
-          <span className="text-[#555555]">{item.kicker} · </span>
+        <Heading id={headingId} className="text-2xl md:text-3xl font-display font-medium tracking-tight text-[#0A0A0A]">
+          {showKicker && <span className="text-[#555555]">{item.kicker} · </span>}
           <Link to={item.href} className="hover:text-[#0066FF] hover:underline">{item.name}</Link>
-        </h2>
+        </Heading>
         {item.subPages && (
           <ul className="flex flex-wrap gap-2" aria-label={`Part of ${item.name}`}>
             {item.subPages.map(sub => (
@@ -150,6 +154,10 @@ function SolutionBlock({ item }: { item: SolutionSection }) {
   );
 }
 
+// Shown under "Specialists" instead of in the layer list
+const SPECIALIST_IDS = ['data'];
+const SPECIALISTS = SOLUTION_LAYERS.filter(item => SPECIALIST_IDS.includes(item.id));
+
 export default function SolutionsView(_props: SolutionsViewProps) {
   return (
     <div className="bg-white animate-page-enter">
@@ -161,6 +169,8 @@ export default function SolutionsView(_props: SolutionsViewProps) {
         <h1 id="solutions-heading" className="text-4xl md:text-5xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.08] text-balance">
           AI engineering at every layer of your stack.
         </h1>
+        {/* Shared with /case-studies (src/content/release-definitions.ts) */}
+        <ReleaseDefinitions />
         <p className="text-base text-[#555555] max-w-2xl leading-relaxed">
           From data to agents to production operations, we deploy senior AI engineers from India to build and run the parts your team can't staff today. Start with one specialist or a full pod.
         </p>
@@ -183,6 +193,22 @@ export default function SolutionsView(_props: SolutionsViewProps) {
         </div>
       </section>
 
+      {/* Pod comparison table. The "First live release" column has a setting:
+          POD_TABLE_SETTINGS.showFirstLiveRelease in src/content/pod-table.ts */}
+      <section id="pods" aria-label="Pods" className="pb-8 scroll-mt-24">
+        <PodTable />
+      </section>
+
+      {/* Specialists: Data and annotation, moved out of the layer list */}
+      <section id="specialists" aria-labelledby="specialists-heading" className="pb-8 space-y-6 scroll-mt-24">
+        <h2 id="specialists-heading" className="text-2xl md:text-3xl font-display font-medium tracking-tight text-[#0A0A0A]">
+          Specialists
+        </h2>
+        {SPECIALISTS.map(item => (
+          <SolutionBlock key={item.id} item={item} headingLevel={3} showKicker={false} />
+        ))}
+      </section>
+
       {/* 2. The stack infographic */}
       <section id="stack" aria-labelledby="stack-heading" className={sectionClass}>
         <div className="space-y-3">
@@ -194,7 +220,7 @@ export default function SolutionsView(_props: SolutionsViewProps) {
 
       {/* 3. Layers 1–4, then the two cross-cutting bands */}
       <div className="flex flex-col gap-6 py-6">
-        {[...SOLUTION_LAYERS, ...SOLUTION_BANDS].map(item => (
+        {[...SOLUTION_LAYERS.filter(item => !SPECIALIST_IDS.includes(item.id)), ...SOLUTION_BANDS].map(item => (
           <SolutionBlock key={item.id} item={item} />
         ))}
       </div>

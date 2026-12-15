@@ -1,4 +1,4 @@
-import { getCategoriesWithCounts, PUBLISHED_POSTS } from '../data/blogCatalog';
+import { getCategoriesWithCounts, postLastmod, PUBLISHED_POSTS } from '../data/blogCatalog';
 import { CATEGORY_PAGE_SIZE, categoryPath } from '../data/blogCategories';
 import { PLACEHOLDER_PAGES } from '../data/navigation';
 import { SITE_REDIRECTS, type SiteRedirect } from '../data/redirects';
@@ -39,14 +39,14 @@ const STATIC_PATHS = [
  * Dates checked against git history on 2026-12-15:
  */
 const STATIC_LASTMOD: Record<string, string> = {
-  // Redesign and retired service names, 2026-11-24
-  '/': '2026-11-24',
-  // Redesigned with the new menu and FAQ cards, 2026-11-24
-  '/our-solutions': '2026-11-24',
+  // Four sections under the hero (stall question, which pod, how pods work, comparison), 2026-12-15
+  '/': '2026-12-15',
+  // Release definitions, pod table and Specialists section, 2026-12-15
+  '/our-solutions': '2026-12-15',
   // Meta title, 2026-10-30
   '/configure': '2026-10-30',
-  // Card template and "Results are self-reported" line, 2026-11-24
-  '/case-studies': '2026-11-24',
+  // Answer block and release definitions; results disclaimer line removed, 2026-12-15
+  '/case-studies': '2026-12-15',
   // Unchanged since the redesign steps of 2026-10-26
   '/how-we-work': '2026-10-26',
   // The page's own copy; the newest article's date wins when later (below)
@@ -102,7 +102,7 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
     // Every published article, from content/blog/ and the CMS, gets its own
     // page and sitemap entry. Placeholder cards are not included: they have no
     // article behind them.
-    ...PUBLISHED_POSTS.map(post => ({ path: `/insights/${post.slug}`, lastmod: post.modifiedIsoDate ?? post.isoDate })),
+    ...PUBLISHED_POSTS.map(post => ({ path: `/insights/${post.slug}`, lastmod: postLastmod(post) })),
     // Every category gets a page and a sitemap entry, including one with no
     // posts yet: the taxonomy is the site's published structure, so all five
     // are crawlable and self-canonical from the start. lastmod is only set

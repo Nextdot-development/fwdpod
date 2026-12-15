@@ -197,3 +197,16 @@ test('sources list: plain-text URLs on /insights pages, so articles keep no exte
 test('staging pages are off outside a Vite build', () => {
   assert.equal(STAGING_PAGES_ENABLED, false);
 });
+
+test('answer block: a page can lower the minimum for one approved text, the maximum stays 60', () => {
+  assert.match(html(AnswerBlock, { text: words(37), minWords: 37 }), /data-component="answer-block"/);
+  assert.throws(() => html(AnswerBlock, { text: words(36), minWords: 37 }), /37-60 words, has 36/);
+  assert.throws(() => html(AnswerBlock, { text: words(61), minWords: 37 }), /37-60 words, has 61/);
+});
+
+test('sources list: embedded in a section it uses an H3 and no section of its own', () => {
+  const out = html(SourcesList, { sources: [{ label: 'Gartner, 2025', url: 'https://www.gartner.com/x' }], id: 's', embedded: true }, '/');
+  assert.match(out, /^<div data-component="sources"[^>]*><h3 id="s-heading"[^>]*>Sources<\/h3>/);
+  assert.doesNotMatch(out, /<section|<h2/);
+  assert.match(out, /<a [^>]*href="https:\/\/www\.gartner\.com\/x"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
+});

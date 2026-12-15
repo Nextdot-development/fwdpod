@@ -15,15 +15,34 @@ export interface Source {
  * fwdpod.com, and the build fails on an external link there
  * (scripts/prerender.mjs). A written-out URL still names the source.
  */
-export default function SourcesList({ sources, id = 'sources' }: { sources: Source[]; id?: string }) {
+export default function SourcesList({
+  sources,
+  id = 'sources',
+  embedded = false,
+}: {
+  sources: Source[];
+  id?: string;
+  /**
+   * Inside another section (sources for that section's figures): an H3 and no
+   * section padding. Off: the page's own Sources section with an H2.
+   */
+  embedded?: boolean;
+}) {
   const { pathname } = useLocation();
   const complete = sources.filter(source => isFilled(source.label) && isFilled(source.url) && !hasMissingFact(source));
   if (complete.length === 0) return null;
   const linkUrls = !pathname.startsWith('/insights/');
+  const Wrapper = embedded ? 'div' : 'section';
+  const Heading = embedded ? 'h3' : 'h2';
 
   return (
-    <section data-component="sources" aria-labelledby={`${id}-heading`} className={sectionClass}>
-      <h2 id={`${id}-heading`} className={h2Class}>Sources</h2>
+    <Wrapper data-component="sources" aria-labelledby={`${id}-heading`} className={embedded ? 'space-y-3' : sectionClass}>
+      <Heading
+        id={`${id}-heading`}
+        className={embedded ? 'text-[11px] font-mono uppercase tracking-wider text-[#555555] font-semibold' : h2Class}
+      >
+        Sources
+      </Heading>
       <ol className="max-w-3xl list-decimal pl-5 space-y-2 text-sm text-[#555555] leading-relaxed">
         {complete.map(source => (
           <li key={source.url}>
@@ -46,6 +65,6 @@ export default function SourcesList({ sources, id = 'sources' }: { sources: Sour
           </li>
         ))}
       </ol>
-    </section>
+    </Wrapper>
   );
 }

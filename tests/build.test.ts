@@ -225,3 +225,139 @@ for (const dropped of DROPPED_PATHS) {
     assert.deepEqual(linking, [], `pages still link to ${dropped}`);
   });
 }
+
+// ── Top navigation (targets in src/content/nav-settings.ts) ──────────────────
+const sliceFrom = (html: string, start: string, end: string) => {
+  const from = html.indexOf(start);
+  assert.ok(from >= 0, `missing ${start}`);
+  return html.slice(from, html.indexOf(end, from));
+};
+const linksIn = (html: string) =>
+  [...html.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g)].map(m => [m[2].replace(/<[^>]*>/g, ''), m[1]]);
+
+test('top menu in the built home page: Solutions, then the six items in order', () => {
+  const nav = sliceFrom(page('index'), 'aria-label="Main navigation"', '</nav>');
+  const topLevel = linksIn(nav).filter(([, href]) => !href.startsWith('/solutions/') && href !== '/our-solutions');
+  assert.deepEqual(topLevel, [
+    ['Case studies', '/case-studies'],
+    ['Pricing', '/how-to-engage'],
+    ['How we work', '/how-we-work'],
+    ['Trust Center', '/security'],
+    ['About', '/about'],
+    ['Insights', '/insights'],
+  ]);
+  assert.ok(nav.indexOf('Solutions') < nav.indexOf('Case studies'), 'Solutions comes first');
+});
+
+test('the header ends with the booking button to /configure', () => {
+  const header = sliceFrom(page('index'), '<header', '</header>');
+  assert.match(header, /<a [^>]*href="\/configure"[^>]*><span[^>]*>Book a 30-minute call<\/span>/);
+  assert.ok(header.indexOf('Book a 30-minute call') > header.indexOf('>Insights</a>'));
+});
+
+test('footer Company links are unchanged by the menu', () => {
+  const footer = sliceFrom(page('index'), 'aria-label="Site navigation links"', '</nav>');
+  assert.deepEqual(linksIn(footer), [
+    ['Book a 30-minute call', '/configure'],
+    ['Solutions', '/our-solutions'],
+    ['How to engage', '/how-to-engage'],
+    ['Case studies', '/case-studies'],
+    ['How we work', '/how-we-work'],
+    ['Security', '/security'],
+    ['About', '/about'],
+    ['Insights &amp; Blogs', '/insights'], // & is escaped in HTML
+    ['Contact Us', '/contact'],
+  ]);
+});
+
+// ── Article byline (src/components/seo/Byline.tsx in BlogPostView) ───────────
+test('every article has one byline under the H1, its Last updated equal to the sitemap lastmod', () => {
+  const sitemap = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
+  const articles = [...sitemap.matchAll(/<loc>https:\/\/fwdpod\.com\/insights\/((?!category\/)[^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
+  assert.ok(articles.length > 0, 'no articles in the sitemap');
+  for (const [, slug, lastmod] of articles) {
+    const html = page(`insights/${slug}`);
+    const bylines = html.match(/<p data-component="byline"[^>]*>.*?<\/p>/g) ?? [];
+    assert.equal(bylines.length, 1, `${slug}: one byline`);
+    const byline = bylines[0];
+    assert.match(byline, /By <span[^>]*>fwdpod<\/span>/, `${slug}: author fwdpod, no link`);
+    assert.doesNotMatch(byline, /<a /, `${slug}: no author link`);
+    const updated = byline.match(/Last updated <time dateTime="([^"]+)"/i)?.[1];
+    assert.equal(updated, lastmod, `${slug}: Last updated = sitemap lastmod`);
+    assert.match(byline, /Published <time dateTime="\d{4}-\d{2}-\d{2}"/i, `${slug}: published date`);
+    // Directly under the H1, and the header shows no other date
+    const h1 = html.indexOf('<h1');
+    const header = html.slice(h1, html.indexOf('</header>', h1));
+    assert.match(header, /^<h1[^>]*>.*?<\/h1><p data-component="byline"/, `${slug}: byline right after the H1`);
+    assert.equal((header.match(/<time /g) ?? []).length, 2, `${slug}: dates appear once each`);
+  }
+});
+
+// ── /case-studies intro ─────────────────────────────────────────────────────
+test('/case-studies: H1, then the answer block, then the two release definitions', () => {
+  const html = page('case-studies');
+  const h1 = html.indexOf('<h1');
+  const intro = html.slice(h1, html.indexOf('</section>', h1));
+  assert.match(intro, /^<h1[^>]*>Case studies<\/h1><p data-component="answer-block"[^>]*>fwdpod case studies show the problem, the pod, the weeks to first live release and full production, and the measured result for each engagement\. Where a client cannot be named, a reference call is available under NDA\.<\/p><div data-component="release-definitions"[^>]*><p>First live release: the first version used by real users or real traffic, on a limited scope, with evals and monitoring in place\.<\/p><p>Full production: the full agreed scope live, monitored, documented and handed over to your team or to our Run pod\.<\/p><\/div>/);
+  assert.doesNotMatch(html, /self-reported/i);
+});
+
+// ── /our-solutions intro ────────────────────────────────────────────────────
+test('/our-solutions: definitions under the H1, the pod table, then Specialists with Data and annotation', () => {
+  const html = page('our-solutions');
+  assert.doesNotMatch(html, /\[\[/);
+  assert.match(html, /<\/h1><div data-component="release-definitions"[^>]*><p>First live release: the first version used by real users or real traffic, on a limited scope, with evals and monitoring in place\.<\/p><p>Full production: the full agreed scope live, monitored, documented and handed over to your team or to our Run pod\.<\/p><\/div>/);
+  const table = html.indexOf('data-component="pod-table"');
+  const specialists = html.indexOf('<h2 id="specialists-heading"');
+  const data = html.indexOf('<h3 id="data-heading"');
+  assert.ok(table > html.indexOf('</h1>') && specialists > table && data > specialists, 'order: table, Specialists H2, Data H3');
+  assert.doesNotMatch(html, /<h2 id="data-heading"/, 'Data and annotation is no longer in the layer list');
+  assert.match(html, /<h3 id="data-heading"[^>]*><a [^>]*>Data and annotation<\/a><\/h3>/, 'no Layer 4 label under Specialists');
+  assert.doesNotMatch(html.slice(table, specialists), /First live release/, 'the column is off');
+});
+
+// ── Home page: four sections under the hero ─────────────────────────────────
+test('home: the four new sections come right after the partners strip, in order, with exact copy', () => {
+  const html = page('index');
+  const text = (s: string) => s.replace(/<[^>]*>/g, '');
+  const heroEnd = html.indexOf('</section>', html.indexOf('id="hero-heading"'));
+  const proofStrip = html.indexOf('aria-label="Partners and backing"');
+  assert.ok(proofStrip > heroEnd, 'partners strip follows the hero');
+  const stripEnd = html.indexOf('</section>', proofStrip);
+  const security = html.indexOf('aria-labelledby="security-heading"');
+  assert.doesNotMatch(html.slice(heroEnd, proofStrip), /<h2/, 'nothing between the hero and the strip');
+  const block = html.slice(stripEnd, security);
+  const h2s = [...block.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(m => text(m[1]));
+  assert.deepEqual(h2s, [
+    'Why do enterprise AI projects stall?',
+    'Which fwdpod pod should you start with?',
+    'How does every fwdpod pod work?',
+    'How does fwdpod compare with IT firms and talent marketplaces?',
+  ]);
+  assert.match(block, /Enterprises spent \$37 billion on generative AI in 2025, up from \$11\.5 billion in 2024\. Gartner expected at least 30% of generative AI projects to be abandoned after proof of concept by the end of 2025, and over 40% of agentic AI projects to be canceled by the end of 2027\./);
+  assert.match(block, /The gap is not models or budget\. It is engineers who can wire AI into your systems, test it and keep it running\./);
+  assert.equal((block.match(/<a [^>]*target="_blank" rel="noopener noreferrer"/g) ?? []).length, 3, 'three sources, new tab');
+  // Real tables with header cells, each in a sideways-scrolling box
+  assert.equal((block.match(/<div class="overflow-x-auto[^"]*"><table /g) ?? []).length, 2);
+  assert.equal((block.match(/<th scope="col"/g) ?? []).length, 5);
+  assert.equal((block.match(/<th scope="row"/g) ?? []).length, 5);
+  for (const [name, href] of [
+    ['Agent Development Pod', '/solutions/ai-agents'],
+    ['RAG and Knowledge Pod', '/solutions/rag'],
+    ['Voice AI Pod', '/solutions/voice-ai'],
+    ['Compliance AI Pod', '/solutions/ai-compliance'],
+    ['LLMOps Pod', '/solutions/llmops'],
+  ]) assert.match(block, new RegExp(`<a [^>]*href="${href}"[^>]*>${name}</a>`));
+  assert.match(block, /<td[^>]*>An individual specialist, hourly or full-time<\/td>/);
+  assert.equal((block.match(/<li class="flex gap-2\.5/g) ?? []).length, 5);
+  assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
+  // The pod table fits a phone: no minimum width (the scroll box stays as a fallback)
+  assert.match(block, /<div class="overflow-x-auto[^"]*"><table data-component="which-pod-table" class="w-full text-sm text-left">/);
+});
+
+test('home: "The challenge" and "Start where you are" are gone; /our-solutions keeps "Start where you are"', () => {
+  const html = page('index');
+  assert.doesNotMatch(html, /challenge-heading|AI budgets are rising/);
+  assert.doesNotMatch(html, /id="start-heading"/);
+  assert.match(page('our-solutions'), /<h2 id="start-heading"[^>]*>Start where you are<\/h2>/);
+});
