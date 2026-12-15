@@ -41,8 +41,8 @@ const STATIC_PATHS = [
 const STATIC_LASTMOD: Record<string, string> = {
   // Redesign and retired service names, 2026-11-24
   '/': '2026-11-24',
-  // Redesigned with the new menu and FAQ cards, 2026-11-24
-  '/our-solutions': '2026-11-24',
+  // Release definitions, pod table and Specialists section, 2026-12-15
+  '/our-solutions': '2026-12-15',
   // Meta title, 2026-10-30
   '/configure': '2026-10-30',
   // Answer block and release definitions; results disclaimer line removed, 2026-12-15

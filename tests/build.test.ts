@@ -301,3 +301,16 @@ test('/case-studies: H1, then the answer block, then the two release definitions
   assert.match(intro, /^<h1[^>]*>Case studies<\/h1><p data-component="answer-block"[^>]*>fwdpod case studies show the problem, the pod, the weeks to first live release and full production, and the measured result for each engagement\. Where a client cannot be named, a reference call is available under NDA\.<\/p><div data-component="release-definitions"[^>]*><p>First live release: the first version used by real users or real traffic, on a limited scope, with evals and monitoring in place\.<\/p><p>Full production: the full agreed scope live, monitored, documented and handed over to your team or to our Run pod\.<\/p><\/div>/);
   assert.doesNotMatch(html, /self-reported/i);
 });
+
+// ── /our-solutions intro ────────────────────────────────────────────────────
+test('/our-solutions: definitions under the H1, the pod table, then Specialists with Data and annotation', () => {
+  const html = page('our-solutions');
+  assert.doesNotMatch(html, /\[\[/);
+  assert.match(html, /<\/h1><div data-component="release-definitions"[^>]*><p>First live release: the first version used by real users or real traffic, on a limited scope, with evals and monitoring in place\.<\/p><p>Full production: the full agreed scope live, monitored, documented and handed over to your team or to our Run pod\.<\/p><\/div>/);
+  const table = html.indexOf('data-component="pod-table"');
+  const specialists = html.indexOf('<h2 id="specialists-heading"');
+  const data = html.indexOf('<h3 id="data-heading"');
+  assert.ok(table > html.indexOf('</h1>') && specialists > table && data > specialists, 'order: table, Specialists H2, Data H3');
+  assert.doesNotMatch(html, /<h2 id="data-heading"/, 'Data and annotation is no longer in the layer list');
+  assert.doesNotMatch(html.slice(table, specialists), /First live release/, 'the column is off');
+});
