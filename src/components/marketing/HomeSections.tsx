@@ -34,7 +34,7 @@ export default function HomeSections() {
       {/* 2. Which pod to start with */}
       <PlainSection id="which-pod" heading={HOME_WHICH_POD.heading}>
         <div className={tableWrap}>
-          <table data-component="which-pod-table" className={`${tableClass} min-w-[560px]`}>
+          <table data-component="which-pod-table" className={tableClass}>
             <thead className={headRow}>
               <tr>
                 {HOME_WHICH_POD.columns.map(column => (

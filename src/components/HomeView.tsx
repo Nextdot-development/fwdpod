@@ -25,7 +25,6 @@ import {
 import { GROWTH_STEPS, NEXTDOT_LINE, PARTNER_PROGRAMS } from '../content/company';
 import SecurityTiles from './marketing/SecurityTiles';
 import StackInfographic from './marketing/StackInfographic';
-import StartWhereYouAre from './marketing/StartWhereYouAre';
 import HomeSections from './marketing/HomeSections';
 
 // ── Page metadata ────────────────────────────────────────────────────────────
@@ -105,33 +104,6 @@ const HOME_JSON_LD = {
 };
 
 // ── Page content ─────────────────────────────────────────────────────────────
-// The challenge: sourced figures only. [CONFIRM: figures and sources]
-// Menlo's 2024 figure excludes inference, which its earlier reports included,
-// so the year-on-year comparison is Menlo's own, not like for like.
-const CHALLENGE_FIGURES = [
-  {
-    figure: '$37 billion',
-    text: 'Enterprise spend on generative AI in 2025, up from $11.5 billion in 2024.',
-    source: 'Menlo Ventures, The State of Generative AI in the Enterprise',
-    year: '2025',
-    href: 'https://menlovc.com/perspective/2025-the-state-of-generative-AI-in-the-enterprise/',
-  },
-  {
-    figure: '30%+',
-    text: 'Of generative AI projects predicted to be abandoned after proof of concept by the end of 2025.',
-    source: 'Gartner',
-    year: '2024',
-    href: 'https://www.gartner.com/en/newsroom/press-releases/2024-07-29-gartner-predicts-30-percent-of-generative-ai-projects-will-be-abandoned-after-proof-of-concept-by-end-of-2025',
-  },
-  {
-    figure: '40%+',
-    text: 'Of agentic AI projects predicted to be canceled by the end of 2027.',
-    source: 'Gartner',
-    year: '2025',
-    href: 'https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027',
-  },
-];
-
 // How we work: the four shared steps plus two shown on the homepage only
 const HOME_EXTRA_STEPS = [
   { name: 'Weekly reporting', text: 'A weekly report on progress against the measures you agreed.' },
@@ -397,9 +369,6 @@ export default function HomeView() {
         <PodDiagram />
       </section>
 
-      {/* Four sections added under the hero: stall question, which pod, how pods work, comparison */}
-      <HomeSections />
-
       {/* 2. Proof strip: partner programs, backing, client logos */}
       {/* Spread across the full width: label | partners, evenly spaced | backing */}
       <section aria-label="Partners and backing" className="py-6 border-y border-zinc-200/80 grid grid-cols-1 lg:grid-cols-[auto_1fr_auto] lg:items-center gap-4 lg:gap-10 text-sm text-[#555555]">
@@ -422,6 +391,9 @@ export default function HomeView() {
         )}
       </section>
 
+      {/* Four sections after the partners strip: stall question, which pod, how pods work, comparison */}
+      <HomeSections />
+
       {/* 3. Security and procurement */}
       <section id="security" aria-labelledby="security-heading" className={sectionClass}>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -438,27 +410,6 @@ export default function HomeView() {
         <SecurityTiles />
       </section>
 
-      {/* 4. The challenge: sourced figures. [CONFIRM: figures and sources] */}
-      <section aria-labelledby="challenge-heading" className={sectionClass}>
-        <SectionHeading id="challenge-heading" label="The challenge" title="AI budgets are rising; delivery isn't." />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {CHALLENGE_FIGURES.map(item => (
-            <div key={item.href} className={`${card} flex flex-col justify-between gap-5`}>
-              <div>
-                <p className="text-3xl font-display font-medium tracking-tight text-[#0066FF]">{item.figure}</p>
-                <p className="mt-2 text-sm text-[#555555] leading-relaxed">{item.text}</p>
-              </div>
-              <p className="pt-3 border-t border-[#0A0A0A]/10 text-[11px] text-[#555555]">
-                Source:{' '}
-                <a href={item.href} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#0A0A0A]">
-                  {item.source}, {item.year}
-                </a>
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* 5. The engineering stack: 4 layers + 2 cross-cutting bands */}
       <section id="stack" aria-labelledby="stack-heading" className={sectionClass}>
         <div className="space-y-3">
@@ -467,9 +418,6 @@ export default function HomeView() {
         </div>
         <StackInfographic />
       </section>
-
-      {/* 6. Start where you are */}
-      <StartWhereYouAre />
 
       {/* 7. Skills we deploy */}
       <section aria-labelledby="skills-heading" className={sectionClass}>

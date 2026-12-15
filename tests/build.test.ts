@@ -317,12 +317,16 @@ test('/our-solutions: definitions under the H1, the pod table, then Specialists 
 });
 
 // ── Home page: four sections under the hero ─────────────────────────────────
-test('home: the four new sections come right after the hero, in order, with exact copy', () => {
+test('home: the four new sections come right after the partners strip, in order, with exact copy', () => {
   const html = page('index');
   const text = (s: string) => s.replace(/<[^>]*>/g, '');
   const heroEnd = html.indexOf('</section>', html.indexOf('id="hero-heading"'));
   const proofStrip = html.indexOf('aria-label="Partners and backing"');
-  const block = html.slice(heroEnd, proofStrip);
+  assert.ok(proofStrip > heroEnd, 'partners strip follows the hero');
+  const stripEnd = html.indexOf('</section>', proofStrip);
+  const security = html.indexOf('aria-labelledby="security-heading"');
+  assert.doesNotMatch(html.slice(heroEnd, proofStrip), /<h2/, 'nothing between the hero and the strip');
+  const block = html.slice(stripEnd, security);
   const h2s = [...block.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(m => text(m[1]));
   assert.deepEqual(h2s, [
     'Why do enterprise AI projects stall?',
@@ -347,4 +351,13 @@ test('home: the four new sections come right after the hero, in order, with exac
   assert.match(block, /<td[^>]*>An individual specialist, hourly or full-time<\/td>/);
   assert.equal((block.match(/<li class="flex gap-2\.5/g) ?? []).length, 5);
   assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
+  // The pod table fits a phone: no minimum width (the scroll box stays as a fallback)
+  assert.match(block, /<div class="overflow-x-auto[^"]*"><table data-component="which-pod-table" class="w-full text-sm text-left">/);
+});
+
+test('home: "The challenge" and "Start where you are" are gone; /our-solutions keeps "Start where you are"', () => {
+  const html = page('index');
+  assert.doesNotMatch(html, /challenge-heading|AI budgets are rising/);
+  assert.doesNotMatch(html, /id="start-heading"/);
+  assert.match(page('our-solutions'), /<h2 id="start-heading"[^>]*>Start where you are<\/h2>/);
 });
