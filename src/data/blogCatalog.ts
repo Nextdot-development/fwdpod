@@ -99,6 +99,15 @@ export interface BlogPost {
 /** The listing route. Everything that links to it reads this. */
 export const INSIGHTS_PATH = '/insights';
 
+/**
+ * The date an article last changed: its update date, or its publish date if it
+ * was never updated. The sitemap <lastmod> and the byline's "Last updated" both
+ * read this, so they always match.
+ */
+export function postLastmod(post: Pick<BlogPost, 'isoDate' | 'modifiedIsoDate'>): string | undefined {
+  return post.modifiedIsoDate ?? post.isoDate;
+}
+
 /** The route an article is served at. One place, so the prefix can move. */
 export function postPath(post: Pick<BlogPost, 'slug'>): string {
   return `${INSIGHTS_PATH}/${post.slug}`;

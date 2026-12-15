@@ -14,9 +14,14 @@ import {
   getPostBySlug,
   getPostsByCategory,
   INSIGHTS_PATH,
+  postLastmod,
   type BlogPost,
 } from '../data/blogCatalog';
 import { categoryPath } from '../data/blogCategories';
+import Byline from './seo/Byline';
+
+/** Byline author on every article. No link until there is an author page. */
+const BYLINE_AUTHOR = 'fwdpod';
 
 /**
  * Article page at /insights/:slug.
@@ -103,15 +108,19 @@ export default function BlogPostView() {
             {post.title}
           </h1>
 
+          {/* The article's own dates only: no byline rather than a made-up date.
+              "Last updated" is the sitemap <lastmod> (postLastmod). */}
+          {post.isoDate && (
+            <Byline author={{ name: BYLINE_AUTHOR }} published={post.isoDate} updated={postLastmod(post)} />
+          )}
+
           {post.excerpt && (
             <p className="text-sm text-[#555555] leading-relaxed">{post.excerpt}</p>
           )}
 
-          <div className="flex items-center gap-4 text-[10px] font-mono text-zinc-400 pt-1">
-            <span>{post.author}</span>
-            {post.isoDate ? <time dateTime={post.isoDate}>{post.date}</time> : <span>{post.date}</span>}
-            {post.readTime ? <span>{post.readTime}</span> : null}
-          </div>
+          {post.readTime ? (
+            <p className="text-[10px] font-mono text-zinc-400">{post.readTime}</p>
+          ) : null}
         </header>
 
         {post.image && (

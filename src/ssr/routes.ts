@@ -1,4 +1,4 @@
-import { getCategoriesWithCounts, PUBLISHED_POSTS } from '../data/blogCatalog';
+import { getCategoriesWithCounts, postLastmod, PUBLISHED_POSTS } from '../data/blogCatalog';
 import { CATEGORY_PAGE_SIZE, categoryPath } from '../data/blogCategories';
 import { PLACEHOLDER_PAGES } from '../data/navigation';
 import { SITE_REDIRECTS, type SiteRedirect } from '../data/redirects';
@@ -102,7 +102,7 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
     // Every published article, from content/blog/ and the CMS, gets its own
     // page and sitemap entry. Placeholder cards are not included: they have no
     // article behind them.
-    ...PUBLISHED_POSTS.map(post => ({ path: `/insights/${post.slug}`, lastmod: post.modifiedIsoDate ?? post.isoDate })),
+    ...PUBLISHED_POSTS.map(post => ({ path: `/insights/${post.slug}`, lastmod: postLastmod(post) })),
     // Every category gets a page and a sitemap entry, including one with no
     // posts yet: the taxonomy is the site's published structure, so all five
     // are crawlable and self-canonical from the start. lastmod is only set
