@@ -13,8 +13,10 @@ export interface BylineProps {
   reviewer?: BylinePerson;
   /** YYYY-MM-DD */
   published: string;
-  /** YYYY-MM-DD. Always shown; the published date stands in when it is absent. */
+  /** YYYY-MM-DD. Shown unless showUpdated is false; the published date stands in when it is absent. */
   updated?: string;
+  /** False: published date only, no "Last updated" (the /insights articles). */
+  showUpdated?: boolean;
 }
 
 function PersonLink({ person }: { person: BylinePerson }) {
@@ -28,7 +30,7 @@ function PersonLink({ person }: { person: BylinePerson }) {
 }
 
 /** Author, optional reviewer, published and last-updated dates, as text. */
-export default function Byline({ author, reviewer, published, updated }: BylineProps) {
+export default function Byline({ author, reviewer, published, updated, showUpdated = true }: BylineProps) {
   if (hasMissingFact(author, published, updated)) return null;
   const showReviewer = reviewer && isFilled(reviewer.name) && !hasMissingFact(reviewer);
   const lastUpdated = updated || published;
@@ -38,7 +40,7 @@ export default function Byline({ author, reviewer, published, updated }: BylineP
       <span>By <PersonLink person={author} /></span>
       {showReviewer && <span>Reviewed by <PersonLink person={reviewer} /></span>}
       <span>Published <time dateTime={published}>{formatLongDate(published)}</time></span>
-      <span>Last updated <time dateTime={lastUpdated}>{formatLongDate(lastUpdated)}</time></span>
+      {showUpdated && <span>Last updated <time dateTime={lastUpdated}>{formatLongDate(lastUpdated)}</time></span>}
     </p>
   );
 }
