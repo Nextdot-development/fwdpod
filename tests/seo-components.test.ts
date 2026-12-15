@@ -210,3 +210,9 @@ test('sources list: embedded in a section it uses an H3 and no section of its ow
   assert.doesNotMatch(out, /<section|<h2/);
   assert.match(out, /<a [^>]*href="https:\/\/www\.gartner\.com\/x"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
 });
+
+test('byline: showUpdated={false} shows the published date only', () => {
+  const out = html(Byline, { author: { name: 'fwdpod' }, published: '2026-10-20', updated: '2026-10-26', showUpdated: false });
+  assert.match(out, /Published <time datetime="2026-10-20">20 October 2026<\/time>/i);
+  assert.doesNotMatch(out, /Last updated|2026-10-26/);
+});

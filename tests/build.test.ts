@@ -271,7 +271,7 @@ test('footer Company links are unchanged by the menu', () => {
 });
 
 // ── Article byline (src/components/seo/Byline.tsx in BlogPostView) ───────────
-test('every article has one byline under the H1, its Last updated equal to the sitemap lastmod', () => {
+test('every article has one byline under the H1: published date only, no Last updated', () => {
   const sitemap = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
   const articles = [...sitemap.matchAll(/<loc>https:\/\/fwdpod\.com\/insights\/((?!category\/)[^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
   assert.ok(articles.length > 0, 'no articles in the sitemap');
@@ -282,14 +282,15 @@ test('every article has one byline under the H1, its Last updated equal to the s
     const byline = bylines[0];
     assert.match(byline, /By <span[^>]*>fwdpod<\/span>/, `${slug}: author fwdpod, no link`);
     assert.doesNotMatch(byline, /<a /, `${slug}: no author link`);
-    const updated = byline.match(/Last updated <time dateTime="([^"]+)"/i)?.[1];
-    assert.equal(updated, lastmod, `${slug}: Last updated = sitemap lastmod`);
-    assert.match(byline, /Published <time dateTime="\d{4}-\d{2}-\d{2}"/i, `${slug}: published date`);
+    assert.doesNotMatch(byline, /Last updated/i, `${slug}: no Last updated`);
+    const published = byline.match(/Published <time dateTime="(\d{4}-\d{2}-\d{2})"/i)?.[1];
+    assert.ok(published, `${slug}: published date`);
+    assert.ok(published! <= lastmod, `${slug}: published is not after the sitemap lastmod`);
     // Directly under the H1, and the header shows no other date
     const h1 = html.indexOf('<h1');
     const header = html.slice(h1, html.indexOf('</header>', h1));
     assert.match(header, /^<h1[^>]*>.*?<\/h1><p data-component="byline"/, `${slug}: byline right after the H1`);
-    assert.equal((header.match(/<time /g) ?? []).length, 2, `${slug}: dates appear once each`);
+    assert.equal((header.match(/<time /g) ?? []).length, 1, `${slug}: one date, the published date`);
   }
 });
 

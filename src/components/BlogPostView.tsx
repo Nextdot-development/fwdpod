@@ -14,7 +14,6 @@ import {
   getPostBySlug,
   getPostsByCategory,
   INSIGHTS_PATH,
-  postLastmod,
   type BlogPost,
 } from '../data/blogCatalog';
 import { categoryPath } from '../data/blogCategories';
@@ -108,10 +107,10 @@ export default function BlogPostView() {
             {post.title}
           </h1>
 
-          {/* The article's own dates only: no byline rather than a made-up date.
-              "Last updated" is the sitemap <lastmod> (postLastmod). */}
+          {/* Published date only, no "Last updated". The article's own date: no
+              byline rather than a made-up one. */}
           {post.isoDate && (
-            <Byline author={{ name: BYLINE_AUTHOR }} published={post.isoDate} updated={postLastmod(post)} />
+            <Byline author={{ name: BYLINE_AUTHOR }} published={post.isoDate} showUpdated={false} />
           )}
 
           {post.excerpt && (
