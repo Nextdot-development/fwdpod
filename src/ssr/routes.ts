@@ -39,8 +39,8 @@ const STATIC_PATHS = [
  * Dates checked against git history on 2026-12-15:
  */
 const STATIC_LASTMOD: Record<string, string> = {
-  // Redesign and retired service names, 2026-11-24
-  '/': '2026-11-24',
+  // Four sections under the hero (stall question, which pod, how pods work, comparison), 2026-12-15
+  '/': '2026-12-15',
   // Release definitions, pod table and Specialists section, 2026-12-15
   '/our-solutions': '2026-12-15',
   // Meta title, 2026-10-30

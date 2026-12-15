@@ -26,6 +26,7 @@ import { GROWTH_STEPS, NEXTDOT_LINE, PARTNER_PROGRAMS } from '../content/company
 import SecurityTiles from './marketing/SecurityTiles';
 import StackInfographic from './marketing/StackInfographic';
 import StartWhereYouAre from './marketing/StartWhereYouAre';
+import HomeSections from './marketing/HomeSections';
 
 // ── Page metadata ────────────────────────────────────────────────────────────
 const PAGE_TITLE = 'AI Engineers and AI Pods from India | Fwdpod';
@@ -395,6 +396,9 @@ export default function HomeView() {
 
         <PodDiagram />
       </section>
+
+      {/* Four sections added under the hero: stall question, which pod, how pods work, comparison */}
+      <HomeSections />
 
       {/* 2. Proof strip: partner programs, backing, client logos */}
       {/* Spread across the full width: label | partners, evenly spaced | backing */}

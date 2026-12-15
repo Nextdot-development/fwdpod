@@ -312,5 +312,39 @@ test('/our-solutions: definitions under the H1, the pod table, then Specialists 
   const data = html.indexOf('<h3 id="data-heading"');
   assert.ok(table > html.indexOf('</h1>') && specialists > table && data > specialists, 'order: table, Specialists H2, Data H3');
   assert.doesNotMatch(html, /<h2 id="data-heading"/, 'Data and annotation is no longer in the layer list');
+  assert.match(html, /<h3 id="data-heading"[^>]*><a [^>]*>Data and annotation<\/a><\/h3>/, 'no Layer 4 label under Specialists');
   assert.doesNotMatch(html.slice(table, specialists), /First live release/, 'the column is off');
+});
+
+// ── Home page: four sections under the hero ─────────────────────────────────
+test('home: the four new sections come right after the hero, in order, with exact copy', () => {
+  const html = page('index');
+  const text = (s: string) => s.replace(/<[^>]*>/g, '');
+  const heroEnd = html.indexOf('</section>', html.indexOf('id="hero-heading"'));
+  const proofStrip = html.indexOf('aria-label="Partners and backing"');
+  const block = html.slice(heroEnd, proofStrip);
+  const h2s = [...block.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(m => text(m[1]));
+  assert.deepEqual(h2s, [
+    'Why do enterprise AI projects stall?',
+    'Which fwdpod pod should you start with?',
+    'How does every fwdpod pod work?',
+    'How does fwdpod compare with IT firms and talent marketplaces?',
+  ]);
+  assert.match(block, /Enterprises spent \$37 billion on generative AI in 2025, up from \$11\.5 billion in 2024\. Gartner expected at least 30% of generative AI projects to be abandoned after proof of concept by the end of 2025, and over 40% of agentic AI projects to be canceled by the end of 2027\./);
+  assert.match(block, /The gap is not models or budget\. It is engineers who can wire AI into your systems, test it and keep it running\./);
+  assert.equal((block.match(/<a [^>]*target="_blank" rel="noopener noreferrer"/g) ?? []).length, 3, 'three sources, new tab');
+  // Real tables with header cells, each in a sideways-scrolling box
+  assert.equal((block.match(/<div class="overflow-x-auto[^"]*"><table /g) ?? []).length, 2);
+  assert.equal((block.match(/<th scope="col"/g) ?? []).length, 5);
+  assert.equal((block.match(/<th scope="row"/g) ?? []).length, 5);
+  for (const [name, href] of [
+    ['Agent Development Pod', '/solutions/ai-agents'],
+    ['RAG and Knowledge Pod', '/solutions/rag'],
+    ['Voice AI Pod', '/solutions/voice-ai'],
+    ['Compliance AI Pod', '/solutions/ai-compliance'],
+    ['LLMOps Pod', '/solutions/llmops'],
+  ]) assert.match(block, new RegExp(`<a [^>]*href="${href}"[^>]*>${name}</a>`));
+  assert.match(block, /<td[^>]*>An individual specialist, hourly or full-time<\/td>/);
+  assert.equal((block.match(/<li class="flex gap-2\.5/g) ?? []).length, 5);
+  assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
 });

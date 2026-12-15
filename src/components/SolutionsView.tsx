@@ -96,8 +96,8 @@ interface SolutionsViewProps {
 }
 
 // ── One layer or cross-cutting band, with the doc's copy ─────────────────────
-// headingLevel 3 when the block sits under its own H2 (Specialists)
-function SolutionBlock({ item, headingLevel = 2 }: { item: SolutionSection; headingLevel?: 2 | 3 }) {
+// Under its own H2 (Specialists): headingLevel 3, and no "Layer n ·" label
+function SolutionBlock({ item, headingLevel = 2, showKicker = true }: { item: SolutionSection; headingLevel?: 2 | 3; showKicker?: boolean }) {
   const headingId = `${item.id}-heading`;
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const label = 'text-[10px] font-mono uppercase tracking-wider text-[#0066FF]';
@@ -105,7 +105,7 @@ function SolutionBlock({ item, headingLevel = 2 }: { item: SolutionSection; head
     <section id={item.id} aria-labelledby={headingId} className="scroll-mt-24 border border-zinc-200/85 rounded-3xl p-6 md:p-10 space-y-6">
       <div className="space-y-2">
         <Heading id={headingId} className="text-2xl md:text-3xl font-display font-medium tracking-tight text-[#0A0A0A]">
-          <span className="text-[#555555]">{item.kicker} · </span>
+          {showKicker && <span className="text-[#555555]">{item.kicker} · </span>}
           <Link to={item.href} className="hover:text-[#0066FF] hover:underline">{item.name}</Link>
         </Heading>
         {item.subPages && (
@@ -205,7 +205,7 @@ export default function SolutionsView(_props: SolutionsViewProps) {
           Specialists
         </h2>
         {SPECIALISTS.map(item => (
-          <SolutionBlock key={item.id} item={item} headingLevel={3} />
+          <SolutionBlock key={item.id} item={item} headingLevel={3} showKicker={false} />
         ))}
       </section>
 

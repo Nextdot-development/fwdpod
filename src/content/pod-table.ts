@@ -13,6 +13,15 @@ export const POD_TABLE_SETTINGS = {
   showFirstLiveRelease: false,
 };
 
+/** Each pod's page. The /our-solutions pod table and the home page table both link here. */
+export const POD_PAGES = {
+  agentDevelopment: '/solutions/ai-agents',
+  ragAndKnowledge: '/solutions/rag',
+  voiceAi: '/solutions/voice-ai',
+  complianceAi: '/solutions/ai-compliance',
+  llmops: '/solutions/llmops',
+};
+
 export interface PodTableRow {
   pod: string;
   /** The pod's page. No link when absent. */
@@ -36,7 +45,7 @@ export const POD_TABLE_HEADINGS = {
 export const POD_TABLE_ROWS: PodTableRow[] = [
   {
     pod: 'Agent Development',
-    href: '/solutions/ai-agents',
+    href: POD_PAGES.agentDevelopment,
     people: '5',
     startHereIf: 'Copilot pilots and an approved backlog, nothing in production',
     firstLiveRelease: '[[weeks]]',
@@ -45,7 +54,7 @@ export const POD_TABLE_ROWS: PodTableRow[] = [
   },
   {
     pod: 'RAG and Knowledge',
-    href: '/solutions/rag',
+    href: POD_PAGES.ragAndKnowledge,
     people: '4',
     startHereIf: 'AI that answers wrongly about your business',
     firstLiveRelease: '[[weeks]]',
@@ -54,7 +63,7 @@ export const POD_TABLE_ROWS: PodTableRow[] = [
   },
   {
     pod: 'Voice AI',
-    href: '/solutions/voice-ai',
+    href: POD_PAGES.voiceAi,
     people: '5',
     startHereIf: 'High call volumes, a contact centre or booking line',
     firstLiveRelease: '[[weeks]]',
@@ -63,7 +72,7 @@ export const POD_TABLE_ROWS: PodTableRow[] = [
   },
   {
     pod: 'Compliance AI',
-    href: '/solutions/ai-compliance',
+    href: POD_PAGES.complianceAi,
     people: '6',
     startHereIf: 'Risk, legal or audit blocking AI sign-off',
     firstLiveRelease: '[[weeks]]',
@@ -72,7 +81,7 @@ export const POD_TABLE_ROWS: PodTableRow[] = [
   },
   {
     pod: 'LLMOps',
-    href: '/solutions/llmops',
+    href: POD_PAGES.llmops,
     people: '3 to 4',
     startHereIf: 'AI already live that needs running',
     firstLiveRelease: 'Week 1 handover',
