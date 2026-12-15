@@ -7,6 +7,7 @@ import { RenderStatusContext, type RenderStatus } from './ssr/renderStatus';
 
 export { getPostRedirects, getPrerenderRoutes, getSiteRedirects } from './ssr/routes';
 export { SITE_BASE_URL } from './components/SEO';
+export { assertRecordsPublishable } from './content/record-checks';
 
 export interface RenderResult {
   /** Hoisted <title>, <meta> and <link> tags for <head>. */

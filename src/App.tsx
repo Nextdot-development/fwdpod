@@ -44,6 +44,8 @@ import CategoryView from './components/CategoryView';
 import NotFoundView from './components/NotFoundView';
 import BookCallBand from './components/marketing/BookCallBand';
 import HowWeWorkView from './components/HowWeWorkView';
+import StagingComponentsView from './components/StagingComponentsView';
+import { STAGING_PAGES_ENABLED } from './config/staging';
 
 // ── Route map — maps legacy page-name strings to URL paths ────────────────────
 const ROUTE_MAP: Record<string, string> = {
@@ -415,6 +417,10 @@ export default function App() {
           {PLACEHOLDER_PAGES.map(page => (
             <Route key={page.href} path={page.href} element={<PlaceholderView title={page.label} />} />
           ))}
+          {/* Staging-only pages: not built in production (src/config/staging.ts) */}
+          {STAGING_PAGES_ENABLED && (
+            <Route path="/staging/components" element={<StagingComponentsView />} />
+          )}
           <Route path="*" element={<NotFoundView />} />
         </Routes>
       </main>

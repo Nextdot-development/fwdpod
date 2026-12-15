@@ -4,6 +4,10 @@ import { PLACEHOLDER_PAGES } from '../data/navigation';
 import { SITE_REDIRECTS, type SiteRedirect } from '../data/redirects';
 import { SOLUTION_PAGE_CONTENT, SOLUTION_PAGES_INDEXABLE } from '../content/solution-pages';
 import { SOLUTION_BRIEFS } from '../content/solution-briefs';
+import { STAGING_PAGES_ENABLED } from '../config/staging';
+
+/** Rendered for local and preview builds only; noindex and never in the sitemap. */
+const STAGING_PATHS = ['/staging/components'];
 
 /**
  * Every indexable path, prerendered to static HTML at build time.
@@ -90,6 +94,7 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
     // Menu targets whose content isn't written yet: rendered so a direct visit
     // gets a page, but noindex and left out of the sitemap until they're real.
     ...PLACEHOLDER_PAGES.map(page => ({ path: page.href, indexable: false })),
+    ...(STAGING_PAGES_ENABLED ? STAGING_PATHS.map(path => ({ path, indexable: false })) : []),
     // Solution pages rebuilt from their own briefs: indexed, dated
     ...SOLUTION_BRIEFS.map(page => ({ path: page.path, lastmod: page.lastmod })),
     // The remaining solution pages: noindex until SOLUTION_PAGES_INDEXABLE is set

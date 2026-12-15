@@ -1,0 +1,44 @@
+import { Link } from 'react-router-dom';
+import { formatLongDate, hasMissingFact, isFilled } from './rules';
+
+export interface BylinePerson {
+  name: string;
+  /** Site path (/team/<slug>) or absolute URL. */
+  href?: string;
+}
+
+export interface BylineProps {
+  /** Linked when it has an href, plain text otherwise. */
+  author: BylinePerson;
+  reviewer?: BylinePerson;
+  /** YYYY-MM-DD */
+  published: string;
+  /** YYYY-MM-DD. Always shown; the published date stands in when it is absent. */
+  updated?: string;
+}
+
+function PersonLink({ person }: { person: BylinePerson }) {
+  const className = 'font-semibold text-[#0A0A0A] hover:text-[#0066FF] underline-offset-2 hover:underline';
+  if (!person.href) return <span className="font-semibold text-[#0A0A0A]">{person.name}</span>;
+  return person.href.startsWith('/') ? (
+    <Link to={person.href} className={className}>{person.name}</Link>
+  ) : (
+    <a href={person.href} className={className} rel="noopener">{person.name}</a>
+  );
+}
+
+/** Author, optional reviewer, published and last-updated dates, as text. */
+export default function Byline({ author, reviewer, published, updated }: BylineProps) {
+  if (hasMissingFact(author, published, updated)) return null;
+  const showReviewer = reviewer && isFilled(reviewer.name) && !hasMissingFact(reviewer);
+  const lastUpdated = updated || published;
+
+  return (
+    <p data-component="byline" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#555555]">
+      <span>By <PersonLink person={author} /></span>
+      {showReviewer && <span>Reviewed by <PersonLink person={reviewer} /></span>}
+      <span>Published <time dateTime={published}>{formatLongDate(published)}</time></span>
+      <span>Last updated <time dateTime={lastUpdated}>{formatLongDate(lastUpdated)}</time></span>
+    </p>
+  );
+}
