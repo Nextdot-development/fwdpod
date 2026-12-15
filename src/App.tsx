@@ -28,6 +28,7 @@ import BlogsView from './components/BlogsView';
 import ContactView from './components/ContactView';
 import FwdpodLogo from './components/FwdpodLogo';
 import { SOLUTION_PAGES, SOLUTION_PAGES_FLAT, STARTING_POINTS, PLACEHOLDER_PAGES } from './data/navigation';
+import { NAV_TARGETS, TOP_MENU_ITEMS } from './content/nav-settings';
 import { CAPABILITY_PDF_HREF, REGISTERED_COMPANY_LINES, FOUNDER_QUOTE } from './content/footer-facts';
 import PlaceholderView from './components/PlaceholderView';
 import SolutionPageView from './components/SolutionPageView';
@@ -85,21 +86,16 @@ const mobileNavClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'text-[#0066FF] font-semibold bg-zinc-50' : 'text-zinc-700'
   }`;
 
-// Top menu after Solutions, left to right. Solutions itself opens a panel.
-const TOP_MENU_ITEMS = [
+// Footer Company column. Its own list, so it doesn't change when the top menu
+// (src/content/nav-settings.ts) is reordered or relabelled.
+const FOOTER_COMPANY_LINKS = [
+  { label: 'Book a 30-minute call', href: '/configure' },
+  { label: 'Solutions', href: '/our-solutions' },
   { label: 'How to engage', href: '/how-to-engage' },
   { label: 'Case studies', href: '/case-studies' },
   { label: 'How we work', href: '/how-we-work' },
   { label: 'Security', href: '/security' },
   { label: 'About', href: '/about' },
-];
-
-// Footer Company column: the booking link, every top-menu page in menu order,
-// then Insights and Contact Us (which live only in the footer).
-const FOOTER_COMPANY_LINKS = [
-  { label: 'Book a 30-minute call', href: '/configure' },
-  { label: 'Solutions', href: '/our-solutions' },
-  ...TOP_MENU_ITEMS,
   { label: 'Insights & Blogs', href: '/insights' },
   { label: 'Contact Us', href: '/contact' },
 ];
@@ -283,11 +279,11 @@ export default function App() {
             ))}
           </nav>
 
-          {/* CTA "Book a 30-minute call" — NavLink renders as <a href="/configure"> */}
+          {/* CTA "Book a 30-minute call": target in src/content/nav-settings.ts */}
           <div className="flex items-center gap-2 relative">
             <NavLink
-              to="/configure"
-              onClick={() => trackCtaClick('Book a 30-minute call (header)', '/configure')}
+              to={NAV_TARGETS.bookCall}
+              onClick={() => trackCtaClick('Book a 30-minute call (header)', NAV_TARGETS.bookCall)}
               className={({ isActive }) =>
                 `bg-[#0066FF] hover:bg-[#0055DD] text-white font-semibold text-xs px-5 py-2.5 transition-all duration-150 rounded-full ${
                   isActive ? 'ring-2 ring-offset-1 ring-[#0066FF]' : ''
@@ -335,7 +331,7 @@ export default function App() {
                       </div>
 
                       {/* Mobile NavLinks — all render as <a href="..."> */}
-                      {[{ label: 'Solutions', href: '/our-solutions' }, ...TOP_MENU_ITEMS].map(item => (
+                      {[{ label: 'Solutions', href: NAV_TARGETS.solutions }, ...TOP_MENU_ITEMS].map(item => (
                         <NavLink key={item.href} to={item.href} onClick={() => { closeMobileMenu(); trackNavClick(`${item.label} (mobile)`, item.href); }} className={mobileNavClass}>
                           {({ isActive }) => (
                             <>

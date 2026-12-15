@@ -225,3 +225,47 @@ for (const dropped of DROPPED_PATHS) {
     assert.deepEqual(linking, [], `pages still link to ${dropped}`);
   });
 }
+
+// ── Top navigation (targets in src/content/nav-settings.ts) ──────────────────
+const sliceFrom = (html: string, start: string, end: string) => {
+  const from = html.indexOf(start);
+  assert.ok(from >= 0, `missing ${start}`);
+  return html.slice(from, html.indexOf(end, from));
+};
+const linksIn = (html: string) =>
+  [...html.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g)].map(m => [m[2].replace(/<[^>]*>/g, ''), m[1]]);
+
+test('top menu in the built home page: Solutions, then the six items in order', () => {
+  const nav = sliceFrom(page('index'), 'aria-label="Main navigation"', '</nav>');
+  const topLevel = linksIn(nav).filter(([, href]) => !href.startsWith('/solutions/') && href !== '/our-solutions');
+  assert.deepEqual(topLevel, [
+    ['Case studies', '/case-studies'],
+    ['Pricing', '/how-to-engage'],
+    ['How we work', '/how-we-work'],
+    ['Trust Center', '/security'],
+    ['About', '/about'],
+    ['Insights', '/insights'],
+  ]);
+  assert.ok(nav.indexOf('Solutions') < nav.indexOf('Case studies'), 'Solutions comes first');
+});
+
+test('the header ends with the booking button to /configure', () => {
+  const header = sliceFrom(page('index'), '<header', '</header>');
+  assert.match(header, /<a [^>]*href="\/configure"[^>]*><span[^>]*>Book a 30-minute call<\/span>/);
+  assert.ok(header.indexOf('Book a 30-minute call') > header.indexOf('>Insights</a>'));
+});
+
+test('footer Company links are unchanged by the menu', () => {
+  const footer = sliceFrom(page('index'), 'aria-label="Site navigation links"', '</nav>');
+  assert.deepEqual(linksIn(footer), [
+    ['Book a 30-minute call', '/configure'],
+    ['Solutions', '/our-solutions'],
+    ['How to engage', '/how-to-engage'],
+    ['Case studies', '/case-studies'],
+    ['How we work', '/how-we-work'],
+    ['Security', '/security'],
+    ['About', '/about'],
+    ['Insights &amp; Blogs', '/insights'], // & is escaped in HTML
+    ['Contact Us', '/contact'],
+  ]);
+});
