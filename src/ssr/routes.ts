@@ -45,8 +45,8 @@ const STATIC_LASTMOD: Record<string, string> = {
   '/our-solutions': '2026-11-24',
   // Meta title, 2026-10-30
   '/configure': '2026-10-30',
-  // Card template and "Results are self-reported" line, 2026-11-24
-  '/case-studies': '2026-11-24',
+  // Answer block and release definitions; results disclaimer line removed, 2026-12-15
+  '/case-studies': '2026-12-15',
   // Unchanged since the redesign steps of 2026-10-26
   '/how-we-work': '2026-10-26',
   // The page's own copy; the newest article's date wins when later (below)

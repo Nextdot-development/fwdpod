@@ -2,6 +2,11 @@ import React from 'react';
 import SEO from './SEO';
 import { cardHover } from './marketing/ui';
 import { CASE_STUDIES } from '../content/case-studies';
+import ReleaseDefinitions from './ReleaseDefinitions';
+import AnswerBlock from './seo/AnswerBlock';
+
+const CASE_STUDIES_ANSWER =
+  'fwdpod case studies show the problem, the pod, the weeks to first live release and full production, and the measured result for each engagement. Where a client cannot be named, a reference call is available under NDA.';
 
 // ── Page metadata ────────────────────────────────────────────────────────────
 const PAGE_TITLE = 'Case Studies: AI Pods in Production | Fwdpod';
@@ -55,8 +60,10 @@ export default function LivePodsView() {
         <h1 id="case-studies-heading" className="text-4xl md:text-5xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.08]">
           Case studies
         </h1>
+        {/* 37 words, approved as given: this page alone lowers the 40-word minimum */}
+        <AnswerBlock text={CASE_STUDIES_ANSWER} minWords={37} />
+        <ReleaseDefinitions />
         <p className="text-sm text-[#555555] max-w-xl leading-relaxed">Recent AI pods in production.</p>
-        <p className="text-xs text-[#555555] max-w-xl leading-relaxed">Results are self-reported.</p>
       </section>
 
       {/* 2. One card per project */}

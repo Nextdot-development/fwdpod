@@ -292,3 +292,12 @@ test('every article has one byline under the H1, its Last updated equal to the s
     assert.equal((header.match(/<time /g) ?? []).length, 2, `${slug}: dates appear once each`);
   }
 });
+
+// ── /case-studies intro ─────────────────────────────────────────────────────
+test('/case-studies: H1, then the answer block, then the two release definitions', () => {
+  const html = page('case-studies');
+  const h1 = html.indexOf('<h1');
+  const intro = html.slice(h1, html.indexOf('</section>', h1));
+  assert.match(intro, /^<h1[^>]*>Case studies<\/h1><p data-component="answer-block"[^>]*>fwdpod case studies show the problem, the pod, the weeks to first live release and full production, and the measured result for each engagement\. Where a client cannot be named, a reference call is available under NDA\.<\/p><div data-component="release-definitions"[^>]*><p>First live release: the first version used by real users or real traffic, on a limited scope, with evals and monitoring in place\.<\/p><p>Full production: the full agreed scope live, monitored, documented and handed over to your team or to our Run pod\.<\/p><\/div>/);
+  assert.doesNotMatch(html, /self-reported/i);
+});
