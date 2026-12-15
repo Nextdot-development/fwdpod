@@ -1,4 +1,4 @@
-import type { CaseRecord } from '../../content/records';
+import type { CaseRecord } from '../../content/cases';
 import { card } from '../marketing/ui';
 import { hasMissingFact } from './rules';
 
@@ -6,8 +6,8 @@ const label = 'text-[10px] font-mono uppercase tracking-wider text-[#0066FF] blo
 
 /** Title, industry, weeks to first live release and the primary result of a CASE. */
 export default function CaseStudyCard({ record }: { record: CaseRecord }) {
-  if (!record.published || hasMissingFact(record)) return null;
-  const weeks = record.weeksToFirstLiveRelease;
+  const { title, industry, weeksToFirstLiveRelease: weeks, primaryResult } = record;
+  if (!record.published || weeks === null || hasMissingFact(title, industry, primaryResult)) return null;
 
   return (
     <article data-component="case-study-card" className={`${card} space-y-5`}>

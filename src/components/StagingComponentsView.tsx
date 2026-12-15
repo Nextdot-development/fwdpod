@@ -19,41 +19,48 @@ import Testimonial from './seo/Testimonial';
 import TeamCard from './seo/TeamCard';
 import CallToAction from './seo/CallToAction';
 import SourcesList from './seo/SourcesList';
-import type { CaseRecord, DevRecord, TestimonialRecord } from '../content/records';
+import { emptyCase } from '../content/cases';
+import { emptyDev } from '../content/devs';
+import type { TestimonialRecord } from '../content/testimonials';
 
-const SAMPLE_CASE: CaseRecord = {
-  slug: 'sample-case',
+// Sample records for this page only: not in CASES, TESTIMONIALS or DEVS
+const SAMPLE_CASE = emptyCase('CASE-SAMPLE', {
   title: 'Sample case study title',
   industry: 'Sample industry',
   weeksToFirstLiveRelease: 6,
   primaryResult: 'Sample primary result, written as one short sentence.',
   published: true,
-};
+});
 
 const SAMPLE_TESTIMONIAL: TestimonialRecord = {
-  id: 'sample-approved',
+  id: 'TESTIMONIAL-SAMPLE',
   quote: 'Sample testimonial text. This record is approved, so it is shown.',
   name: 'Sample Name',
-  role: 'Sample role',
+  title: 'Sample title',
   company: 'Sample company',
+  linkedin: null,
+  date: '2026-12-01',
+  relatedCase: null,
   approved: true,
+  published: true,
 };
 
 const UNAPPROVED_TESTIMONIAL: TestimonialRecord = {
   ...SAMPLE_TESTIMONIAL,
-  id: 'sample-unapproved',
+  id: 'TESTIMONIAL-SAMPLE-UNAPPROVED',
   quote: 'This record is not approved, so this text must not appear.',
   approved: false,
 };
 
-const SAMPLE_DEV: DevRecord = {
-  slug: 'sample-engineer',
-  name: 'Sample Engineer',
+const SAMPLE_DEV = emptyDev('DEV-SAMPLE', {
+  fullName: 'Sample Engineer',
   role: 'Sample role',
   photo: '/favicon.svg',
+  slug: 'sample-engineer',
   linkedin: 'https://www.linkedin.com/',
+  consentOnFile: true,
   published: true,
-};
+});
 
 function Demo({ n, name, note, children }: { n: number; name: string; note?: string; children: ReactNode }) {
   return (

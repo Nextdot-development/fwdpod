@@ -26,7 +26,12 @@ if (!template.includes(HEAD_PLACEHOLDER) || !template.includes(EMPTY_ROOT)) {
 }
 
 const serverEntry = pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href;
-const { render, getPrerenderRoutes, getPostRedirects, getSiteRedirects, SITE_BASE_URL } = await import(serverEntry);
+const { render, getPrerenderRoutes, getPostRedirects, getSiteRedirects, SITE_BASE_URL, assertRecordsPublishable } =
+  await import(serverEntry);
+
+// CASE, TESTIMONIAL and DEV records (src/content/record-checks.ts): nothing is
+// written if a published record has a [[...]] gap or a DEV lacks consent.
+assertRecordsPublishable();
 
 function outputFileFor(routePath) {
   return routePath === '/' ? 'index.html' : `${routePath.slice(1)}.html`;

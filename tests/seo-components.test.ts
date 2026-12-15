@@ -16,6 +16,9 @@ import CallToAction from '../src/components/seo/CallToAction';
 import SourcesList from '../src/components/seo/SourcesList';
 import { formatLongDate } from '../src/components/seo/rules';
 import { CTA_SETTINGS } from '../src/content/cta-settings';
+import { emptyCase } from '../src/content/cases';
+import { emptyDev } from '../src/content/devs';
+import type { TestimonialRecord } from '../src/content/testimonials';
 import { STAGING_PAGES_ENABLED } from '../src/config/staging';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -115,26 +118,37 @@ test('proof bar: hidden until at least 3 items are filled; at most 6', () => {
 });
 
 test('case study card reads a CASE record; unpublished records are hidden', () => {
-  const record = { slug: 's', title: 'Claims triage', industry: 'Insurance', weeksToFirstLiveRelease: 6, primaryResult: 'Faster triage.', published: true };
+  const record = emptyCase('CASE-T', {
+    title: 'Claims triage', industry: 'Insurance', weeksToFirstLiveRelease: 6, primaryResult: 'Faster triage.', published: true,
+  });
   const out = html(CaseStudyCard, { record });
   for (const text of ['Claims triage', 'Insurance', '6 weeks', 'Faster triage.']) assert.ok(out.includes(text), text);
   assert.equal(html(CaseStudyCard, { record: { ...record, published: false } }), '');
+  assert.equal(html(CaseStudyCard, { record: { ...record, weeksToFirstLiveRelease: null } }), '');
 });
 
-test('testimonial is shown only when the record is approved', () => {
-  const record = { id: 't', quote: 'Great work.', name: 'Ann', role: 'CTO', company: 'Acme', approved: true };
+test('testimonial is shown only when the record is approved and published', () => {
+  const record: TestimonialRecord = {
+    id: 'TESTIMONIAL-T', quote: 'Great work.', name: 'Ann', title: 'CTO', company: 'Acme',
+    linkedin: null, date: '2026-12-01', relatedCase: null, approved: true, published: true,
+  };
   assert.match(html(Testimonial, { record }), /Great work\..*Ann.*CTO, Acme/);
   assert.equal(html(Testimonial, { record: { ...record, approved: false } }), '');
+  assert.equal(html(Testimonial, { record: { ...record, published: false } }), '');
 });
 
 test('team card reads a DEV record and links to /team/<slug>', () => {
-  const record = { slug: 'ann-lee', name: 'Ann Lee', role: 'ML engineer', photo: '/p.jpg', linkedin: 'https://www.linkedin.com/in/x', published: true };
+  const record = emptyDev('DEV-T', {
+    fullName: 'Ann Lee', role: 'ML engineer', photo: '/p.jpg', slug: 'ann-lee',
+    linkedin: 'https://www.linkedin.com/in/x', consentOnFile: true, published: true,
+  });
   const out = html(TeamCard, { record });
   assert.match(out, /<img src="\/p.jpg" alt="Ann Lee"/);
   assert.match(out, /<a [^>]*href="\/team\/ann-lee"[^>]*>Ann Lee<\/a>/);
   assert.match(out, /ML engineer/);
   assert.match(out, /href="https:\/\/www.linkedin.com\/in\/x"/);
   assert.equal(html(TeamCard, { record: { ...record, published: false } }), '');
+  assert.equal(html(TeamCard, { record: { ...record, consentOnFile: false } }), '');
 });
 
 test('call to action: button and link go to the targets in cta-settings', () => {
