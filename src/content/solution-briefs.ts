@@ -72,7 +72,7 @@ export const SOLUTION_BRIEFS: SolutionBrief[] = [
     // Kept from the previous version of this page; the brief gives none.
     description:
       'AI agents and workflow automation across ERP, CRM and service desk, built by senior AI engineers from India. One specialist or an Agent Development Pod.',
-    lastmod: '2026-11-21',
+    lastmod: '2026-11-24',
     subhead: 'AI that does the work inside your business systems.',
     intro:
       'An AI agent is software that takes a goal, breaks it into steps and uses your business systems to finish them. Our engineers build agents that work inside your ERP, CRM and service desk, and keep a person in the loop where a mistake would matter.',
@@ -138,7 +138,7 @@ export const SOLUTION_BRIEFS: SolutionBrief[] = [
     // Kept from the previous version of this page; the brief gives none.
     description:
       'Real-time voice agents for support, scheduling and intake, connected to your phone system. Built by a Voice AI Pod of senior AI engineers from India.',
-    lastmod: '2026-11-21',
+    lastmod: '2026-11-24',
     parent: AGENTS,
     subhead: 'Real-time voice agents for support, scheduling and intake.',
     intro:
@@ -206,7 +206,7 @@ export const SOLUTION_BRIEFS: SolutionBrief[] = [
     // Kept from the previous version of this page; the brief gives none.
     description:
       'RAG systems and enterprise search that answer correctly about your business, with permission-aware answers. Built by senior AI engineers from India.',
-    lastmod: '2026-11-21',
+    lastmod: '2026-11-24',
     subhead: 'AI that knows your business and respects who can see what.',
     intro:
       'RAG stands for retrieval-augmented generation. In plain words, the AI looks up the right documents from your own data before it answers, instead of relying on what it remembers. Answers come from your sources, and each person only sees what they are allowed to see.',
@@ -271,7 +271,7 @@ export const SOLUTION_BRIEFS: SolutionBrief[] = [
     // Kept from the previous version of this page; the brief gives none.
     description:
       'Model selection, fine-tuning, private deployment and inference tuning for speed and cost. Senior ML engineers from India, as specialists or a Custom Pod.',
-    lastmod: '2026-11-21',
+    lastmod: '2026-11-24',
     subhead: 'The right model for each job, at the right cost.',
     intro:
       'A model is the engine that does the thinking in an AI system. Models differ in power and cost, and a model that suits one task can be too expensive or too slow for another. We pick the right model for each job, and where needed train or host it, so cost and data stay under your control.',
@@ -338,7 +338,7 @@ export const SOLUTION_BRIEFS: SolutionBrief[] = [
     // Kept from the previous version of this page; the brief gives none.
     description:
       'Data pipelines, annotation and labelling at scale, evaluation datasets and RLHF. Clean, labelled data your AI can learn from and be tested against.',
-    lastmod: '2026-11-21',
+    lastmod: '2026-11-24',
     subhead: 'Clean, labelled data your AI can learn from and be tested against.',
     intro:
       'AI is only as good as the data it learns from and the tests it passes. This layer gathers and cleans that data, has people label examples, and builds the test sets that show whether the AI is working.',
@@ -406,7 +406,7 @@ export const SOLUTION_BRIEFS: SolutionBrief[] = [
     h1: 'AI built with guardrails, audit logs and testing.',
     // The previous description said "sign off", so the subhead is used instead.
     description: 'Guardrails, audit logs and testing before every release.',
-    lastmod: '2026-11-21',
+    lastmod: '2026-11-24',
     subhead: 'Guardrails, audit logs and testing before every release.',
     intro:
       'Before a risk, legal or audit team accepts an AI system, it has to be safe to use, recorded and tested. This layer adds those controls across every other layer, so you can show what the AI did and what it was checked against.',
@@ -476,7 +476,7 @@ export const SOLUTION_BRIEFS: SolutionBrief[] = [
     // Kept from the previous version of this page; the brief gives none.
     description:
       'Deployment, monitoring, incident response and cost control for AI in production. An LLMOps Pod of senior engineers from India on a monthly retainer.',
-    lastmod: '2026-11-21',
+    lastmod: '2026-11-24',
     subhead: 'AI that stays up, stays accurate and stays on budget.',
     intro:
       'Launching an AI system is the start. Operations is the day-to-day running of it: releases, monitoring, cost control and fixes when something breaks. The aim is that the system stays up, stays accurate and stays within budget.',

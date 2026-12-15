@@ -278,6 +278,9 @@ export const CMS_BLOG_POSTS: BlogPost[] = Object.values(cmsFiles)
         content: cms.markdown,
         date: formatDate(cms.date),
         isoDate: cms.date,
+        // The database stamps updated_at on every save, so this is the day the
+        // post last changed. Only kept when it is after the publish day.
+        modifiedIsoDate: cms.updated && cms.updated > cms.date ? cms.updated : undefined,
         readTime: cms.readTime || estimateReadTime(cms.markdown),
         author: cms.author || 'Fwdpod',
         image: cms.image,
