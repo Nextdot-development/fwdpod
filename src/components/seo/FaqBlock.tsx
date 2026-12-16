@@ -1,5 +1,5 @@
 import { h2Class, sectionClass } from '../marketing/ui';
-import { fail, hasMissingFact } from './rules';
+import { fail, mustHide } from './rules';
 
 export interface FaqItem {
   question: string;
@@ -37,7 +37,7 @@ export default function FaqBlock({
   title?: string;
 }) {
   if (items.length > 6) fail('FaqBlock', `takes 4-6 questions, has ${items.length}`);
-  const complete = items.filter(item => !hasMissingFact(item) && item.question.trim() && item.answer.trim());
+  const complete = items.filter(item => !mustHide(item) && item.question.trim() && item.answer.trim());
   if (complete.length < 4) {
     if (complete.length === items.length) fail('FaqBlock', `takes 4-6 questions, has ${items.length}`);
     return null;

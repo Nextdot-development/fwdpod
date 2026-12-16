@@ -26,6 +26,7 @@ import { GROWTH_STEPS, NEXTDOT_LINE, PARTNER_PROGRAMS } from '../content/company
 import SecurityTiles from './marketing/SecurityTiles';
 import StackInfographic from './marketing/StackInfographic';
 import HomeSections from './marketing/HomeSections';
+import { HomeFaq, HomeHero } from './marketing/HomeGatedSections';
 
 // ── Page metadata ────────────────────────────────────────────────────────────
 const PAGE_TITLE = 'AI Engineers and AI Pods from India | Fwdpod';
@@ -333,41 +334,46 @@ export default function HomeView() {
     <div className="bg-white animate-page-enter">
       <SEO title={PAGE_TITLE} description={PAGE_DESCRIPTION} jsonLd={HOME_JSON_LD} />
 
-      {/* 1. Hero */}
+      {/* 1. Hero: the new one replaces this once published (src/content/home-gated-sections.ts) */}
       {/* Fills the first screen below the header; content sits a little above centre (optical centre) */}
-      <section className="py-8 lg:pt-4 lg:pb-16 lg:min-h-[calc(100svh-5rem)] grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-16 items-center content-center" aria-labelledby="hero-heading">
-        <div className="lg:col-span-7 space-y-7">
-          <h1 id="hero-heading" className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.10] text-balance">
-            <span className="block">Senior AI engineers from India.</span>{' '}
-            <span className="block text-[#0066FF]">
-              Typically on your team in <span className="whitespace-nowrap">{TIME_TO_START}.</span>
-            </span>
-          </h1>
-          <p className="text-base text-[#555555] leading-relaxed max-w-lg">
-            Add one specialist or a full AI pod, hourly or full-time, to build and run agents, RAG systems, voice AI and LLMOps.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 pt-1">
-            <Link
-              to={BOOKING_PATH}
-              onClick={() => trackCtaClick('Book a 30-minute call (hero)', BOOKING_PATH)}
-              className={primaryButton}
-            >
-              <span>Book a 30-minute call</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-            <Link
-              to="/our-solutions"
-              onClick={() => trackCtaClick('See our solutions (hero)', '/our-solutions')}
-              className={secondaryButton}
-            >
-              See our solutions
-            </Link>
-          </div>
-          <p className="text-xs font-medium text-[#555555]">For CIOs, CAIOs and engineering leaders.</p>
-        </div>
+      <HomeHero
+        visual={<PodDiagram />}
+        current={
+          <section className="py-8 lg:pt-4 lg:pb-16 lg:min-h-[calc(100svh-5rem)] grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-16 items-center content-center" aria-labelledby="hero-heading">
+            <div className="lg:col-span-7 space-y-7">
+              <h1 id="hero-heading" className="text-4xl sm:text-5xl lg:text-6xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.10] text-balance">
+                <span className="block">Senior AI engineers from India.</span>{' '}
+                <span className="block text-[#0066FF]">
+                  Typically on your team in <span className="whitespace-nowrap">{TIME_TO_START}.</span>
+                </span>
+              </h1>
+              <p className="text-base text-[#555555] leading-relaxed max-w-lg">
+                Add one specialist or a full AI pod, hourly or full-time, to build and run agents, RAG systems, voice AI and LLMOps.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                <Link
+                  to={BOOKING_PATH}
+                  onClick={() => trackCtaClick('Book a 30-minute call (hero)', BOOKING_PATH)}
+                  className={primaryButton}
+                >
+                  <span>Book a 30-minute call</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/our-solutions"
+                  onClick={() => trackCtaClick('See our solutions (hero)', '/our-solutions')}
+                  className={secondaryButton}
+                >
+                  See our solutions
+                </Link>
+              </div>
+              <p className="text-xs font-medium text-[#555555]">For CIOs, CAIOs and engineering leaders.</p>
+            </div>
 
-        <PodDiagram />
-      </section>
+            <PodDiagram />
+          </section>
+        }
+      />
 
       {/* 2. Proof strip: partner programs, backing, client logos */}
       {/* Spread across the full width: label | partners, evenly spaced | backing */}
@@ -551,6 +557,8 @@ export default function HomeView() {
           ))}
         </div>
       </section>
+
+      <HomeFaq />
 
       {/* 13. Final call to action: the "Book a 30-minute call" band App.tsx shows above the footer */}
     </div>

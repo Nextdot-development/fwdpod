@@ -9,6 +9,7 @@
  * wrong shape, the component throws. Every page is rendered at build time, so
  * the build fails and names the problem instead of publishing it.
  */
+import { SHOW_UNPUBLISHED } from '../../config/unpublished';
 
 /** True when any of the values still holds a [[...]] placeholder. */
 export function hasMissingFact(...values: unknown[]): boolean {
@@ -18,6 +19,11 @@ export function hasMissingFact(...values: unknown[]): boolean {
     if (value && typeof value === 'object') return hasMissingFact(...Object.values(value));
     return false;
   });
+}
+
+/** True when a component must hide: a fact is missing and this isn't a SHOW_UNPUBLISHED review. */
+export function mustHide(...values: unknown[]): boolean {
+  return !SHOW_UNPUBLISHED && hasMissingFact(...values);
 }
 
 /** True when the value is a non-empty string with no [[...]] placeholder. */

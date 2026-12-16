@@ -55,7 +55,7 @@ test('the build fails if any published record still contains "[["', () => {
 test('the real records pass, and every one starts unpublished', () => {
   assert.deepEqual(findRecordProblems({ cases: CASES, testimonials: TESTIMONIALS, devs: DEVS }), []);
   assert.deepEqual(CASES.map(c => c.id), ['CASE-01', 'CASE-02', 'CASE-03', 'CASE-04', 'CASE-05', 'CASE-06']);
-  assert.deepEqual(DEVS.map(d => d.id), ['DEV-00']);
+  assert.deepEqual(DEVS.map(d => d.id), ['DEV-00', 'DEV-01', 'DEV-02', 'DEV-03', 'DEV-04']);
   for (const record of [...CASES, ...TESTIMONIALS, ...DEVS]) assert.equal(record.published, false, record.id);
   assert.deepEqual(
     CASES.slice(0, 3).map(c => [c.pod, c.industry]),

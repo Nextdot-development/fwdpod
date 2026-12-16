@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { rowToPost, type CmsRow } from '../src/cms/cmsPost';
+import { HOME_GATED_SECTIONS } from '../src/content/home-gated-sections';
 import { DROPPED_PATHS, SITE_REDIRECTS } from '../src/data/redirects';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -85,7 +86,8 @@ before(() => {
   // The build without the Supabase fetch, so the fixture file is what it reads.
   execSync(
     'npx vite build --logLevel error && npx vite build --ssr src/entry-server.tsx --outDir dist-ssr --logLevel error && node scripts/prerender.mjs && node scripts/check-no-secrets.mjs',
-    { cwd: root, stdio: 'pipe' }
+    // The review switch is on here on purpose: a build must ignore it
+    { cwd: root, stdio: 'pipe', env: { ...process.env, SHOW_UNPUBLISHED: '1' } }
   );
 });
 
@@ -361,4 +363,19 @@ test('home: "The challenge" and "Start where you are" are gone; /our-solutions k
   assert.doesNotMatch(html, /challenge-heading|AI budgets are rising/);
   assert.doesNotMatch(html, /id="start-heading"/);
   assert.match(page('our-solutions'), /<h2 id="start-heading"[^>]*>Start where you are<\/h2>/);
+});
+
+// ── Gated home sections ─────────────────────────────────────────────────────
+test('a build ignores SHOW_UNPUBLISHED=1: no gated home copy in the HTML or the JavaScript', () => {
+  const html = page('index');
+  assert.ok(html.includes('Senior AI engineers from India.'), 'the current hero is live');
+  assert.ok(!html.includes('[['));
+  const { hero, people, results, start, faq } = HOME_GATED_SECTIONS;
+  const copy = [hero.heading, hero.subline, people.heading, results.heading, start.heading, '[[price from]]', '[[pilot fee]]', ...faq.items.map(i => i.answer)];
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  for (const text of copy) {
+    assert.ok(!html.includes(text), `in the HTML: ${text}`);
+    assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+  }
 });

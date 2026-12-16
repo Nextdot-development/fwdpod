@@ -1,4 +1,4 @@
-import { fail, hasMissingFact, wordCount } from './rules';
+import { fail, mustHide, wordCount } from './rules';
 
 export interface AnswerBlockProps {
   text: string;
@@ -15,7 +15,7 @@ export interface AnswerBlockProps {
  * so it reads (and is quoted) as one self-contained answer. Plain text only.
  */
 export default function AnswerBlock({ text, minWords = 40 }: AnswerBlockProps) {
-  if (hasMissingFact(text)) return null;
+  if (mustHide(text)) return null;
   const words = wordCount(text);
   if (words < minWords || words > 60) fail('AnswerBlock', `needs ${minWords}-60 words, has ${words}: "${text.slice(0, 60)}..."`);
 

@@ -83,4 +83,8 @@ export function emptyDev(id: DevId, known: Partial<DevRecord> = {}): DevRecord {
 
 export const DEVS: DevRecord[] = [
   emptyDev('DEV-00', { fullName: 'Ayush [[surname]]' }),
+  emptyDev('DEV-01'),
+  emptyDev('DEV-02'),
+  emptyDev('DEV-03'),
+  emptyDev('DEV-04'),
 ];
