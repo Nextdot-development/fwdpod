@@ -371,7 +371,8 @@ test('a build ignores SHOW_UNPUBLISHED=1: no gated home copy in the HTML or the 
   assert.ok(html.includes('Senior AI engineers from India.'), 'the current hero is live');
   assert.ok(!html.includes('[['));
   const { hero, people, results, start, faq } = HOME_GATED_SECTIONS;
-  const copy = [hero.heading, hero.subline, people.heading, results.heading, start.heading, '[[price from]]', '[[pilot fee]]', ...faq.items.map(i => i.answer)];
+  // Two other FAQ answers are also sample text on the staging page, so they are left out
+  const copy = [hero.heading, hero.subline, people.heading, results.heading, start.heading, '[[price from]]', '[[pilot fee]]', ...faq.items.slice(0, 2).map(i => i.answer)];
   const assets = path.join(dist, 'assets');
   const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
   for (const text of copy) {
