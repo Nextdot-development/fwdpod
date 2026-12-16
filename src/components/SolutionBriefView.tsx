@@ -8,6 +8,7 @@ import SEO from './SEO';
 import SolutionBreadcrumb, { solutionTrail } from './marketing/SolutionBreadcrumb';
 import { card, h2Class, sectionClass } from './marketing/ui';
 import FaqCards from './marketing/FaqCards';
+import { FaqJsonLd } from './seo/FaqBlock';
 import { serviceJsonLd } from '../utils/structuredData';
 import type { SolutionBrief } from '../content/solution-briefs';
 
@@ -155,6 +156,7 @@ export default function SolutionBriefView({ page }: { page: SolutionBrief }) {
           items={page.faqs.map(faq => ({ key: faq.q, question: faq.q, answer: faq.a }))}
           className="max-w-3xl"
         />
+        <FaqJsonLd items={page.faqs.map(faq => ({ question: faq.q, answer: faq.a }))} />
       </section>
 
       {/* 11. Tools. [CONFIRM logos] */}

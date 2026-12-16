@@ -573,3 +573,16 @@ test('JSON-LD: a Service on each solution page, the site name once, and no [[ or
     assert.ok(nodes(blocks).filter(n => n['@type'] === 'FAQPage').length <= 1, `${route}: more than one FAQPage`);
   }
 });
+
+test('JSON-LD: each solution page has one FAQPage with exactly the questions and answers it shows', () => {
+  const text = (s: string) => s.replace(/<[^>]+>/g, '').replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+  const pages = ldPages().filter(p => p.route.startsWith('/solutions/'));
+  assert.equal(pages.length, 7);
+  for (const { route, html, blocks } of pages) {
+    const faqs = nodes(blocks).filter(n => n['@type'] === 'FAQPage');
+    assert.equal(faqs.length, 1, route);
+    const shown = [...html.matchAll(/<details.*?<h3[^>]*>(.*?)<\/h3>.*?<\/summary><div[^>]*>(.*?)<\/div><\/details>/gs)].map(m => [text(m[1]), text(m[2])]);
+    assert.ok(shown.length > 0, route);
+    assert.deepEqual((faqs[0].mainEntity as any[]).map(q => [q.name, q.acceptedAnswer.text]), shown, route);
+  }
+});

@@ -19,6 +19,15 @@ export function faqPageJsonLd(items: FaqItem[]): Record<string, unknown> {
   };
 }
 
+/** The FAQPage script for the questions a page shows. A pair with a gap stays out of it. */
+export function FaqJsonLd({ items }: { items: FaqItem[] }) {
+  const complete = items.filter(item => !hasMissingFact(item) && item.question.trim() && item.answer.trim());
+  if (!complete.length) return null;
+  // '<' escaped so no answer text can close the script tag
+  const jsonLd = JSON.stringify(faqPageJsonLd(complete)).replace(/</g, '\\u003c');
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />;
+}
+
 /**
  * 4-6 questions and answers, all visible (nothing to click open), followed by
  * FAQPage JSON-LD generated from the same fields, so the schema can never say
@@ -42,9 +51,6 @@ export default function FaqBlock({
     if (complete.length === items.length) fail('FaqBlock', `takes 4-6 questions, has ${items.length}`);
     return null;
   }
-  // A pair with a gap only gets this far in a SHOW_UNPUBLISHED review; it stays out of the schema.
-  // '<' escaped so no answer text can close the script tag
-  const jsonLd = JSON.stringify(faqPageJsonLd(complete.filter(item => !hasMissingFact(item)))).replace(/</g, '\\u003c');
 
   return (
     <section data-component="faq" aria-labelledby={`${id}-heading`} className={sectionClass}>
@@ -57,7 +63,8 @@ export default function FaqBlock({
           </div>
         ))}
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      {/* A pair with a gap only gets this far in a SHOW_UNPUBLISHED review; it stays out of the schema. */}
+      <FaqJsonLd items={complete} />
     </section>
   );
 }
