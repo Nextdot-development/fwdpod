@@ -1,10 +1,11 @@
 /**
- * The case study page template. Order: H1, answer block, byline, key facts,
+ * The case study page template. Order: breadcrumb, H1, answer block, byline, key facts,
  * problem, what was built, what made it hard, testimonial, call to action.
  * Built from a CASE record by src/content/case-page-sources.ts.
  */
 import type { CasePage } from '../content/case-page-sources';
 import SEO from './SEO';
+import Breadcrumb from './marketing/Breadcrumb';
 import ReviewNote from './marketing/ReviewNote';
 import { h2Class, sectionClass } from './marketing/ui';
 import AnswerBlock from './seo/AnswerBlock';
@@ -16,9 +17,10 @@ import Testimonial from './seo/Testimonial';
 export default function CasePageView({ page }: { page: CasePage }) {
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={`${page.h1} | Fwdpod`} description={page.answer} canonical={page.path} />
+      <SEO title={`${page.h1} | Fwdpod`} description={page.metaDescription} canonical={page.path} />
 
       <section aria-labelledby="case-heading" className="pt-2 pb-12 md:pb-16 space-y-6">
+        <Breadcrumb links={[{ label: 'Case studies', href: '/case-studies' }]} name={page.h1} />
         <h1 id="case-heading" className="max-w-3xl text-4xl md:text-5xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.08] text-balance">
           {page.h1}
         </h1>

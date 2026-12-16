@@ -20,6 +20,7 @@ import { pathToFileURL } from 'node:url';
 import { rowToPost, type CmsRow } from '../src/cms/cmsPost';
 import { HOME_GATED_SECTIONS } from '../src/content/home-gated-sections';
 import { POD_PAGE_SOURCES } from '../src/content/pod-page-sources';
+import { TRUST_PAGE_SOURCE } from '../src/content/trust-page-source';
 import { DROPPED_PATHS, SITE_REDIRECTS } from '../src/data/redirects';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -408,4 +409,16 @@ test('a build has no /case-studies/* pages while every CASE record is unpublishe
   for (const text of ['need solved?', 'What did fwdpod build?', 'What made it hard?', 'Named with permission', '/case-studies/case-0', '[[author]]', '[[stack]]']) {
     assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
   }
+});
+
+test('a build has no /trust page while it is unpublished, and none of its copy', () => {
+  assert.ok(fs.existsSync(path.join(dist, '_pages', 'security.html')));
+  assert.ok(!fs.existsSync(path.join(dist, '_pages', 'trust.html')));
+  assert.ok(!fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/trust'));
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  const { h1, answer, company, certifications, clientData, documents } = TRUST_PAGE_SOURCE;
+  const copy = [h1, answer, company.heading, ...company.lines, certifications.heading, ...certifications.rows.map(r => r.item).filter(i => i.length > 20),
+    clientData.heading, ...clientData.bullets, documents.heading, ...documents.slots.map(s => s.label).filter(l => l.length > 12), documents.line];
+  for (const text of copy) assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
 });

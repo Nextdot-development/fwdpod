@@ -3,7 +3,7 @@
  * record (src/content/cases.ts). [[...]] marks a missing fact.
  *
  * A page is built only when its record has published: true. Fill the record's
- * gaps and the byline here first: the build fails on a gap. To review them
+ * gaps, and the byline and meta description here, first: the build fails on a gap. To review them
  * before that, use SHOW_UNPUBLISHED=1 (src/config/unpublished.ts); a record
  * with no slug yet is then at /case-studies/<id>, e.g. /case-studies/case-01.
  *
@@ -25,11 +25,16 @@ export interface CasePageSource {
   caseId: CaseId;
   /** `updated` also dates the page in the sitemap. */
   byline: CaseByline;
+  /** For search results; 160 characters at most. */
+  metaDescription: string;
 }
+
+export const META_DESCRIPTION_MAX = 160;
 
 /** What the page receives: only text that may be shown. */
 export interface CasePage {
   path: string;
+  metaDescription: string;
   h1: string;
   answer: string;
   byline: CaseByline;
@@ -45,9 +50,9 @@ const emptyByline = (): CaseByline => ({
 });
 
 export const CASE_PAGE_SOURCES: CasePageSource[] = [
-  { caseId: 'CASE-01', byline: emptyByline() },
-  { caseId: 'CASE-02', byline: emptyByline() },
-  { caseId: 'CASE-03', byline: emptyByline() },
+  { caseId: 'CASE-01', byline: emptyByline(), metaDescription: '[[meta description]]' },
+  { caseId: 'CASE-02', byline: emptyByline(), metaDescription: '[[meta description]]' },
+  { caseId: 'CASE-03', byline: emptyByline(), metaDescription: '[[meta description]]' },
 ];
 
 const weeks = (n: number | null) => (n === null ? '[[weeks]] weeks' : `${n} ${n === 1 ? 'week' : 'weeks'}`);
@@ -55,7 +60,7 @@ const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 
 /**
  * The case pages the site may show. Throws, failing the build, when one is
- * published with a [[...]] gap, an unusable or repeated slug, or a testimonial
+ * published with a [[...]] gap, no meta description or one that is too long, an unusable or repeated slug, or a testimonial
  * that names a client who hasn't given permission.
  */
 export function resolveCasePages(
@@ -65,7 +70,7 @@ export function resolveCasePages(
     { cases: CASES, devs: DEVS, testimonials: TESTIMONIALS }
 ): CasePage[] {
   const pages: CasePage[] = [];
-  for (const { caseId, byline } of sources) {
+  for (const { caseId, byline, metaDescription } of sources) {
     const record = records.cases.find(c => c.id === caseId);
     if (!record) throw new Error(`Case page: ${caseId} does not exist`);
     if (!showUnpublished && !record.published) continue;
@@ -82,6 +87,7 @@ export function resolveCasePages(
 
     const page: CasePage = {
       path: `/case-studies/${slug}`,
+      metaDescription,
       h1: c.title,
       answer: c.summary,
       byline,
@@ -105,6 +111,10 @@ export function resolveCasePages(
     };
 
     if (!showUnpublished) {
+      if (!metaDescription?.trim() || hasGap(metaDescription)) throw new Error(`Case page ${caseId} is published but has no metaDescription`);
+      if (metaDescription.length > META_DESCRIPTION_MAX) {
+        throw new Error(`Case page ${caseId}: metaDescription is ${metaDescription.length} characters, the limit is ${META_DESCRIPTION_MAX}`);
+      }
       if (hasGap({ page, slug: c.slug })) throw new Error(`Case page ${caseId} is published but still has [[...]]`);
       if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error(`Case page ${caseId}: slug "${slug}" must be lowercase words joined by hyphens`);
       if (!c.namedWithPermission && JSON.stringify(page).toLowerCase().includes(record.client.toLowerCase())) {

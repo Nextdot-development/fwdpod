@@ -6,6 +6,7 @@ import { SOLUTION_PAGE_CONTENT, SOLUTION_PAGES_INDEXABLE } from '../content/solu
 import { SOLUTION_BRIEFS } from '../content/solution-briefs';
 import { PUBLISHED_CASE_PAGES } from '../config/case-pages';
 import { NEW_POD_PAGES } from '../config/pod-pages';
+import { TRUST_PAGE } from '../config/trust-page';
 import { STAGING_PAGES_ENABLED } from '../config/staging';
 
 /** Rendered for local and preview builds only; noindex and never in the sitemap. */
@@ -100,6 +101,8 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
     // Solution pages rebuilt from their own briefs: indexed, dated
     ...SOLUTION_BRIEFS.filter(page => !NEW_POD_PAGES.some(pod => pod.path === page.path))
       .map(page => ({ path: page.path, lastmod: page.lastmod })),
+    // Trust Center, once published
+    ...(TRUST_PAGE ? [{ path: TRUST_PAGE.path, lastmod: TRUST_PAGE.updated }] : []),
     // Case study pages, one per published CASE record
     ...PUBLISHED_CASE_PAGES.map(page => ({ path: page.path, lastmod: page.byline.updated })),
     // New pod pages, once published

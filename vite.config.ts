@@ -7,6 +7,7 @@ import { canShowUnpublished } from './src/config/unpublished';
 import { resolveHomeSections } from './src/content/home-gated-sections';
 import { resolveCasePages } from './src/content/case-page-sources';
 import { resolvePodPages } from './src/content/pod-page-sources';
+import { resolveTrustPage } from './src/content/trust-page-source';
 
 const copyDotfiles = {
   name: 'copy-dotfiles',
@@ -91,6 +92,7 @@ export default defineConfig(({ command, isSsrBuild, mode }) => {
       __HOME_GATED__: JSON.stringify(resolveHomeSections(showUnpublished)),
       __POD_PAGES__: JSON.stringify(resolvePodPages(showUnpublished)),
       __CASE_PAGES__: JSON.stringify(resolveCasePages(showUnpublished)),
+      __TRUST_PAGE__: JSON.stringify(resolveTrustPage(showUnpublished)),
     },
     plugins: [react(), tailwindcss(), copyDotfiles, adminDevFallback, formApiDev],
     resolve: {

@@ -41,6 +41,8 @@ import PodPageView from './components/PodPageView';
 import { NEW_POD_PAGES } from './config/pod-pages';
 import CasePageView from './components/CasePageView';
 import { PUBLISHED_CASE_PAGES } from './config/case-pages';
+import TrustView from './components/TrustView';
+import { TRUST_PAGE } from './config/trust-page';
 import AboutView from './components/AboutView';
 import { SOLUTION_PAGE_CONTENT } from './content/solution-pages';
 import { TIME_TO_START } from './content/business-facts';
@@ -410,6 +412,8 @@ export default function App() {
             <Route key={r.from} path={r.from} element={<Navigate to={r.to} replace />} />
           ))}
           <Route path="/security" element={<SecurityView />} />
+          {/* Once published (src/content/trust-page-source.ts) */}
+          {TRUST_PAGE && <Route path={TRUST_PAGE.path} element={<TrustView page={TRUST_PAGE} />} />}
           <Route path="/how-to-engage" element={<HowToEngageView />} />
           <Route path="/about" element={<AboutView />} />
           {/* New pod pages, once published (src/content/pod-page-sources.ts). Listed first, so each wins over the page it replaces */}
