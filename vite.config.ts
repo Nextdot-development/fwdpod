@@ -4,6 +4,7 @@ import { copyFileSync } from 'node:fs';
 import path from 'path';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
 import { canShowUnpublished } from './src/config/unpublished';
+import { resolveAboutPage } from './src/content/about-page-source';
 import { resolveHomeSections } from './src/content/home-gated-sections';
 import { resolveCasePages } from './src/content/case-page-sources';
 import { resolvePodPages } from './src/content/pod-page-sources';
@@ -92,6 +93,7 @@ export default defineConfig(({ command, isSsrBuild, mode }) => {
       __HOME_GATED__: JSON.stringify(resolveHomeSections(showUnpublished)),
       __POD_PAGES__: JSON.stringify(resolvePodPages(showUnpublished)),
       __CASE_PAGES__: JSON.stringify(resolveCasePages(showUnpublished)),
+      __ABOUT_PAGE__: JSON.stringify(resolveAboutPage(showUnpublished)),
       __TRUST_PAGE__: JSON.stringify(resolveTrustPage(showUnpublished)),
     },
     plugins: [react(), tailwindcss(), copyDotfiles, adminDevFallback, formApiDev],

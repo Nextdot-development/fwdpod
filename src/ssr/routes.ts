@@ -4,6 +4,7 @@ import { PLACEHOLDER_PAGES } from '../data/navigation';
 import { SITE_REDIRECTS, type SiteRedirect } from '../data/redirects';
 import { SOLUTION_PAGE_CONTENT, SOLUTION_PAGES_INDEXABLE } from '../content/solution-pages';
 import { SOLUTION_BRIEFS } from '../content/solution-briefs';
+import { ABOUT_PAGE } from '../config/about-page';
 import { PUBLISHED_CASE_PAGES } from '../config/case-pages';
 import { NEW_POD_PAGES } from '../config/pod-pages';
 import { TRUST_PAGE } from '../config/trust-page';
@@ -60,8 +61,8 @@ const STATIC_LASTMOD: Record<string, string> = {
   '/how-to-engage': '2026-11-24',
   // Rebuilt from the 2026-11-23 handoff, then structure and FAQ cards, 2026-11-24
   '/security': '2026-11-24',
-  // Rebuilt from the 2026-11-23 handoff, 2026-11-24
-  '/about': '2026-11-24',
+  // Rebuilt from the 2026-11-23 handoff, 2026-11-24; the new page brings its own date once published
+  '/about': ABOUT_PAGE?.updated ?? '2026-11-24',
 };
 
 /** The later of two YYYY-MM-DD dates; either may be missing. */

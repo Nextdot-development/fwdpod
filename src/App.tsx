@@ -44,6 +44,8 @@ import { PUBLISHED_CASE_PAGES } from './config/case-pages';
 import TrustView from './components/TrustView';
 import { TRUST_PAGE } from './config/trust-page';
 import AboutView from './components/AboutView';
+import AboutPageView from './components/AboutPageView';
+import { ABOUT_PAGE } from './config/about-page';
 import { SOLUTION_PAGE_CONTENT } from './content/solution-pages';
 import { TIME_TO_START } from './content/business-facts';
 import BlogPostView from './components/BlogPostView';
@@ -415,7 +417,8 @@ export default function App() {
           {/* Once published (src/content/trust-page-source.ts) */}
           {TRUST_PAGE && <Route path={TRUST_PAGE.path} element={<TrustView page={TRUST_PAGE} />} />}
           <Route path="/how-to-engage" element={<HowToEngageView />} />
-          <Route path="/about" element={<AboutView />} />
+          {/* The new page once published (src/content/about-page-source.ts), the current one until then */}
+          <Route path="/about" element={ABOUT_PAGE ? <AboutPageView page={ABOUT_PAGE} /> : <AboutView />} />
           {/* New pod pages, once published (src/content/pod-page-sources.ts). Listed first, so each wins over the page it replaces */}
           {NEW_POD_PAGES.map(page => (
             <Route key={`pod ${page.path}`} path={page.path} element={<PodPageView page={page} />} />

@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { rowToPost, type CmsRow } from '../src/cms/cmsPost';
+import { ABOUT_PAGE_SOURCE } from '../src/content/about-page-source';
 import { HOME_GATED_SECTIONS } from '../src/content/home-gated-sections';
 import { POD_PAGE_SOURCES } from '../src/content/pod-page-sources';
 import { TRUST_PAGE_SOURCE } from '../src/content/trust-page-source';
@@ -421,4 +422,20 @@ test('a build has no /trust page while it is unpublished, and none of its copy',
   const copy = [h1, answer, company.heading, ...company.lines, certifications.heading, ...certifications.rows.map(r => r.item).filter(i => i.length > 20),
     clientData.heading, ...clientData.bullets, documents.heading, ...documents.slots.map(s => s.label).filter(l => l.length > 12), documents.line];
   for (const text of copy) assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+});
+
+test('a build ignores SHOW_UNPUBLISHED=1: the current /about stays, none of the new copy', () => {
+  const html = page('about');
+  assert.ok(html.includes('A team that works only on AI.'), 'the current page is live');
+  assert.ok(!html.includes('[['));
+  assert.match(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'), /\/about<\/loc>\s*<lastmod>2026-11-24</);
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  const { h1, answer, founder, leads, story, center, partners } = ABOUT_PAGE_SOURCE;
+  const copy = [h1, answer, 'is the AI engineering arm of Nextdot', founder.heading, leads.heading, "Who leads fwdpod", story.heading, story.text, 'That work taught us',
+    center.heading, center.answer, 'Retention, last 12 months', 'a client-style interview', partners.heading, ...partners.items.map(i => i.label)];
+  for (const text of copy) {
+    assert.ok(!html.includes(text), `in the HTML: ${text}`);
+    assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+  }
 });
