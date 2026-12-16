@@ -12,16 +12,21 @@
  *     jsonLd={schemaObject}
  *   />
  *
+ * Every page but Home also gets its BreadcrumbList here. A page that shows a
+ * breadcrumb passes the same one as `breadcrumb`; the others are built from the URL.
+ *
  * Place as the FIRST child of each page-level component so Helmet
  * merges cleanly regardless of render order.
  */
 
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
+import { SITE_URL } from '../content/site-settings';
+import { breadcrumbJsonLd, filled, type Trail } from '../utils/structuredData';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
-export const SITE_BASE_URL = 'https://fwdpod.com';
+export const SITE_BASE_URL = SITE_URL;
 export const SITE_NAME     = 'Fwdpod';
 export const TWITTER_HANDLE = '@fwdpod';
 export const DEFAULT_OG_IMAGE = `${SITE_BASE_URL}/og-image.png`;
@@ -46,8 +51,10 @@ export interface SEOProps {
   articlePublishedTime?: string;
   /** ISO 8601 modified date for article pages. */
   articleModifiedTime?: string;
-  /** JSON-LD schema object(s). Use @graph for multiple schemas. */
+  /** JSON-LD schema object(s). Use @graph for multiple schemas. Empty and [[...]] fields are left out. */
   jsonLd?: Record<string, unknown>;
+  /** The breadcrumb the page shows, without Home. Leave it out when it shows none. */
+  breadcrumb?: Trail;
   /** Set true only for admin/utility views that must not be indexed. */
   noindex?: boolean;
 }
@@ -63,6 +70,7 @@ export default function SEO({
   articlePublishedTime,
   articleModifiedTime,
   jsonLd,
+  breadcrumb,
   noindex = false,
 }: SEOProps) {
   // Canonical = this page's own URL: the current route unless overridden.
@@ -70,7 +78,9 @@ export default function SEO({
   // to match the one-hop redirect in .htaccess.
   const { pathname } = useLocation();
   const path = canonical ?? pathname;
-  const fullUrl = `${SITE_BASE_URL}${path.length > 1 ? path.replace(/\/+$/, '') : '/'}`;
+  const cleanPath = path.length > 1 ? path.replace(/\/+$/, '') : '/';
+  const fullUrl = `${SITE_BASE_URL}${cleanPath}`;
+  const breadcrumbLd = noindex ? null : breadcrumbJsonLd(cleanPath, breadcrumb);
   const robotsMeta = noindex ? 'noindex,nofollow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
 
   return (
@@ -116,7 +126,12 @@ export default function SEO({
       {/* '<' is escaped so page text can never close the script tag in server HTML */}
       {jsonLd && (
         <script type="application/ld+json">
-          {JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+          {JSON.stringify(filled(jsonLd)).replace(/</g, '\\u003c')}
+        </script>
+      )}
+      {breadcrumbLd && (
+        <script type="application/ld+json">
+          {JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c')}
         </script>
       )}
     </Helmet>

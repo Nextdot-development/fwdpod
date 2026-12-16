@@ -17,6 +17,7 @@ import {
 import { trackCtaClick } from '../utils/analytics';
 import ReleaseDefinitions from './ReleaseDefinitions';
 import PodTable from './PodTable';
+import { WEBSITE_REF } from '../utils/structuredData';
 
 // ── Page metadata ────────────────────────────────────────────────────────────
 const PAGE_TITLE = 'Our Solutions: AI Engineering at Every Layer | Fwdpod';
@@ -68,14 +69,7 @@ const SOLUTIONS_JSON_LD = {
       'url': 'https://fwdpod.com/our-solutions',
       'name': PAGE_TITLE,
       'description': PAGE_DESCRIPTION,
-      'isPartOf': { '@id': 'https://fwdpod.com/#website' },
-      'breadcrumb': {
-        '@type': 'BreadcrumbList',
-        'itemListElement': [
-          { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://fwdpod.com/' },
-          { '@type': 'ListItem', 'position': 2, 'name': 'Our Solutions', 'item': 'https://fwdpod.com/our-solutions' },
-        ],
-      },
+      'isPartOf': WEBSITE_REF,
     },
     {
       '@type': 'FAQPage',

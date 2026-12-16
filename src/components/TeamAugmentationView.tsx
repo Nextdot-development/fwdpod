@@ -6,6 +6,7 @@ import { ArrowRight, ChevronDown, Check } from 'lucide-react';
 import SEO, { SITE_BASE_URL } from './SEO';
 import { TIME_TO_START } from '../content/business-facts';
 import { relatedServices } from '../data/services';
+import { ORGANIZATION_REF } from '../utils/structuredData';
 
 const USE_CASES = [
   { title: 'Scaling AI Engineering Capacity', desc: 'Embed pre-vetted AI engineers into your team to expand throughput on AI feature development without a 6-month hiring cycle — pure AI Team Extension with zero ramp waste.' },
@@ -58,7 +59,7 @@ const SERVICE_LD = {
   name: 'AI Team Augmentation Services',
   serviceType: 'AI Team Augmentation',
   description: DESCRIPTION,
-  provider: { '@type': 'Organization', name: 'Fwdpod', url: `${SITE_BASE_URL}/` },
+  provider: ORGANIZATION_REF,
   url: PAGE_URL,
 };
 
@@ -71,18 +72,6 @@ const FAQ_LD = {
     name: q,
     acceptedAnswer: { '@type': 'Answer', text: a },
   })),
-};
-
-// There is no services index page, so "Services" points at this service,
-// as on the other service pages.
-const BREADCRUMB_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_BASE_URL}/` },
-    { '@type': 'ListItem', position: 2, name: 'Services', item: PAGE_URL },
-    { '@type': 'ListItem', position: 3, name: 'Team Augmentation', item: PAGE_URL },
-  ],
 };
 
 const ldScript = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -100,7 +89,6 @@ export default function TeamAugmentationView() {
       <Helmet>
         <script type="application/ld+json">{ldScript(SERVICE_LD)}</script>
         <script type="application/ld+json">{ldScript(FAQ_LD)}</script>
-        <script type="application/ld+json">{ldScript(BREADCRUMB_LD)}</script>
       </Helmet>
 
       {/* Hero */}

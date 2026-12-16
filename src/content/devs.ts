@@ -4,14 +4,18 @@
  *
  * A record can be published only with the engineer's consent on file: the
  * build fails on published: true with consentOnFile: false, and on a
- * published record that still holds a [[...]] missing fact
- * (src/content/record-checks.ts). Every record starts unpublished.
+ * published record that still holds a [[...]] missing fact or has an unusable
+ * or repeated slug (src/content/record-checks.ts). Every record starts unpublished.
+ *
+ * Don't import this file from a component: the whole list, unpublished records
+ * included, would end up in the public JavaScript. Types are fine.
  */
 import type { CaseId } from './cases';
+import { DEFAULT_BASED_AT, emptyDev } from './record-templates';
+
+export { DEFAULT_BASED_AT, emptyDev };
 
 export type DevId = `DEV-${string}`;
-
-export const DEFAULT_BASED_AT = 'AI Capability Center, Jamshedpur';
 
 export interface LabelledLink {
   label: string;
@@ -24,7 +28,7 @@ export interface DevRecord {
   role: string;
   /** Site path or absolute URL of a square photo. */
   photo: string;
-  /** URL segment: the page is /team/<slug>. */
+  /** URL segment, lowercase words joined by hyphens: the page is /team/<slug>. */
   slug: string;
   summary: string;
   yearsInSoftware: number | null;
@@ -47,40 +51,15 @@ export interface DevRecord {
   github: string | null;
   /** True only when the engineer's written consent to be shown is on file. */
   consentOnFile: boolean;
+  /** YYYY-MM-DD the record last changed, for the sitemap. */
+  updated: string;
   published: boolean;
-}
-
-/**
- * An engineer with every fact still missing: text fields hold [[field]],
- * numbers are null, lists are empty, basedAt is the default, no consent, and
- * unpublished. Pass what is known.
- */
-export function emptyDev(id: DevId, known: Partial<DevRecord> = {}): DevRecord {
-  return {
-    id,
-    fullName: '[[full name]]',
-    role: '[[role]]',
-    photo: '[[photo]]',
-    slug: '[[slug]]',
-    summary: '[[summary]]',
-    yearsInSoftware: null,
-    yearsInAi: null,
-    basedAt: DEFAULT_BASED_AT,
-    coreSkills: [],
-    modelsAndPlatforms: [],
-    certifications: [],
-    systemsShipped: [],
-    publicWork: [],
-    overlapHours: '[[overlap hours]]',
-    availableFor: [],
-    linkedin: '[[LinkedIn]]',
-    github: null,
-    consentOnFile: false,
-    ...known,
-    published: known.published ?? false,
-  };
 }
 
 export const DEVS: DevRecord[] = [
   emptyDev('DEV-00', { fullName: 'Ayush [[surname]]' }),
+  emptyDev('DEV-01'),
+  emptyDev('DEV-02'),
+  emptyDev('DEV-03'),
+  emptyDev('DEV-04'),
 ];

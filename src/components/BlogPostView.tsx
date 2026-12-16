@@ -7,7 +7,7 @@ import NotFoundView from './NotFoundView';
 import BlogImage from './blog/BlogImage';
 import BlogCard from './blog/BlogCard';
 import renderMarkdown from './blog/markdown';
-import { buildArticleSchema } from './blog/blogSchema';
+import { articleTrail, buildArticleSchema } from './blog/blogSchema';
 import {
   absoluteImageUrl,
   getAllPosts,
@@ -63,6 +63,7 @@ export default function BlogPostView() {
         articleModifiedTime={post.modifiedIsoDate}
         ogImage={post.image ? absoluteImageUrl(post.image) : undefined}
         jsonLd={buildArticleSchema(post)}
+        breadcrumb={articleTrail(post)}
       />
 
       <nav aria-label="Breadcrumb" className="text-[10px] font-mono text-zinc-400">

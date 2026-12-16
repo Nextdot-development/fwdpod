@@ -5,6 +5,7 @@ import { ArrowRight, ChevronDown, Check } from 'lucide-react';
 import SEO from './SEO';
 import { TIME_TO_START } from '../content/business-facts';
 import { relatedServices } from '../data/services';
+import { ORGANIZATION_REF } from '../utils/structuredData';
 
 const USE_CASES = [
   { title: 'Chatbots & Conversational AI', desc: 'Deploy context-aware enterprise chatbots that resolve customer queries, reduce support volume, and integrate with your CRM and ticketing systems.' },
@@ -60,20 +61,12 @@ const JSON_LD = {
       url: 'https://fwdpod.com/services/ai-development',
       name: 'AI Development Services for Enterprise Teams | fwdpod',
       description: 'Embedded AI engineering pods that ship production AI systems — discovery to deployment. Senior engineers working inside your stack, not a handoff.',
-      breadcrumb: {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fwdpod.com/' },
-          { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://fwdpod.com/services/ai-development' },
-          { '@type': 'ListItem', position: 3, name: 'AI Development Services', item: 'https://fwdpod.com/services/ai-development' },
-        ],
-      },
     },
     {
       '@type': 'Service',
       name: 'AI Development Services',
       description: 'AI Talent as a Service: Dedicated AI Engineering Pods, Managed AI Engineering Teams, and AI Engineers on Demand for startups and enterprises building production AI systems.',
-      provider: { '@id': 'https://fwdpod.com/#organization' },
+      provider: ORGANIZATION_REF,
       serviceType: 'AI Software Development',
       areaServed: 'Worldwide',
     },

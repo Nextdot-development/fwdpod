@@ -5,6 +5,7 @@
  *  - A published record may not hold a [[...]] missing fact, or leave a
  *    required field empty.
  *  - A DEV record may not be published without consent on file.
+ *  - A published DEV record has a usable slug, shared with no other DEV record.
  *  - Ids are unique, and a published record only points at records that exist.
  */
 import { CASES, type CaseRecord } from './cases';
@@ -46,7 +47,7 @@ const REQUIRED_CASE: (keyof CaseRecord)[] = [
 const REQUIRED_TESTIMONIAL: (keyof TestimonialRecord)[] = ['quote', 'name', 'title', 'company', 'date'];
 const REQUIRED_DEV: (keyof DevRecord)[] = [
   'fullName', 'role', 'photo', 'slug', 'summary', 'yearsInSoftware', 'yearsInAi', 'basedAt',
-  'coreSkills', 'modelsAndPlatforms', 'overlapHours', 'availableFor', 'linkedin',
+  'coreSkills', 'modelsAndPlatforms', 'overlapHours', 'availableFor', 'linkedin', 'updated',
 ];
 
 /** Every problem in the records, as readable lines. Empty when all is well. */
@@ -77,11 +78,18 @@ export function findRecordProblems({ cases, testimonials, devs }: RecordSet): st
       problems.push(`${dev.id} is published but consentOnFile is false: publish only with the engineer's consent on file`);
     }
     if (dev.published) {
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(dev.slug)) {
+        problems.push(`${dev.id}: slug "${dev.slug}" must be lowercase words joined by hyphens`);
+      }
       for (const caseId of dev.systemsShipped) {
         if (!caseIds.has(caseId)) problems.push(`${dev.id}: systemsShipped lists ${caseId}, which does not exist`);
       }
     }
   }
+  devs.forEach((dev, i) => {
+    const other = devs.slice(0, i).find(d => d.slug === dev.slug);
+    if (other && !dev.slug.includes('[[')) problems.push(`${other.id} and ${dev.id} share the slug "${dev.slug}"`);
+  });
   for (const c of cases.filter(c => c.published)) {
     if (c.podLead && !devIds.has(c.podLead)) problems.push(`${c.id}: podLead ${c.podLead} does not exist`);
     if (c.testimonial && !testimonialIds.has(c.testimonial)) problems.push(`${c.id}: testimonial ${c.testimonial} does not exist`);

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { formatLongDate, hasMissingFact, isFilled } from './rules';
+import { formatLongDate, hasMissingFact, isFilled, mustHide } from './rules';
 
 export interface BylinePerson {
   name: string;
@@ -31,7 +31,9 @@ function PersonLink({ person }: { person: BylinePerson }) {
 
 /** Author, optional reviewer, published and last-updated dates, as text. */
 export default function Byline({ author, reviewer, published, updated, showUpdated = true }: BylineProps) {
-  if (hasMissingFact(author, published, updated)) return null;
+  if (mustHide(author, published, updated)) return null;
+  // A missing date only gets this far in a SHOW_UNPUBLISHED review
+  const longDate = (date: string) => (hasMissingFact(date) ? date : formatLongDate(date));
   const showReviewer = reviewer && isFilled(reviewer.name) && !hasMissingFact(reviewer);
   const lastUpdated = updated || published;
 
@@ -39,8 +41,8 @@ export default function Byline({ author, reviewer, published, updated, showUpdat
     <p data-component="byline" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#555555]">
       <span>By <PersonLink person={author} /></span>
       {showReviewer && <span>Reviewed by <PersonLink person={reviewer} /></span>}
-      <span>Published <time dateTime={published}>{formatLongDate(published)}</time></span>
-      {showUpdated && <span>Last updated <time dateTime={lastUpdated}>{formatLongDate(lastUpdated)}</time></span>}
+      <span>Published <time dateTime={published}>{longDate(published)}</time></span>
+      {showUpdated && <span>Last updated <time dateTime={lastUpdated}>{longDate(lastUpdated)}</time></span>}
     </p>
   );
 }

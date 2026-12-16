@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Check } from 'lucide-react';
 import SEO from './SEO';
 import { relatedServices } from '../data/services';
+import { ORGANIZATION_REF } from '../utils/structuredData';
 
 const USE_CASES = [
   { title: 'Enterprise Chatbots', desc: 'Build enterprise-grade conversational systems powered by fine-tuned or prompted LLMs that stay on-brand, on-topic, and within compliance guardrails at scale.' },
@@ -55,20 +56,12 @@ const JSON_LD = {
       url: 'https://fwdpod.com/services/llm-development',
       name: 'LLM Development Services | Custom Models & Apps | fwdpod',
       description: 'Build, fine-tune and deploy LLM applications with an embedded pod — evals, guardrails, cost control and production monitoring from day one.',
-      breadcrumb: {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fwdpod.com/' },
-          { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://fwdpod.com/services/llm-development' },
-          { '@type': 'ListItem', position: 3, name: 'LLM Development Services', item: 'https://fwdpod.com/services/llm-development' },
-        ],
-      },
     },
     {
       '@type': 'Service',
       name: 'LLM Development Services',
       description: 'Enterprise LLM Development Services and Custom LLM Application Development — AI copilots, enterprise chatbots, knowledge assistants, and internal search systems built by a Dedicated GenAI Team.',
-      provider: { '@id': 'https://fwdpod.com/#organization' },
+      provider: ORGANIZATION_REF,
       serviceType: 'Large Language Model Development',
       areaServed: 'Worldwide',
     },

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import QuestionSection from '../seo/QuestionSection';
 import SourcesList from '../seo/SourcesList';
+import { HomePeople, HomeResults, HomeStart } from './HomeGatedSections';
 import { h2Class, sectionClass } from './ui';
 import { HOME_COMPARE, HOME_HOW_PODS_WORK, HOME_STALL, HOME_WHICH_POD } from '../../content/home-sections';
 
@@ -60,6 +61,8 @@ export default function HomeSections() {
         </div>
       </PlainSection>
 
+      <HomePeople />
+
       {/* 3. How every pod works */}
       <PlainSection id="how-pods-work" heading={HOME_HOW_PODS_WORK.heading}>
         <ul className="max-w-3xl space-y-3">
@@ -71,6 +74,8 @@ export default function HomeSections() {
           ))}
         </ul>
       </PlainSection>
+
+      <HomeResults />
 
       {/* 4. Comparison */}
       <PlainSection id="compare" heading={HOME_COMPARE.heading}>
@@ -97,6 +102,8 @@ export default function HomeSections() {
           </table>
         </div>
       </PlainSection>
+
+      <HomeStart />
     </>
   );
 }

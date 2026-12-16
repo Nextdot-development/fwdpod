@@ -3,6 +3,13 @@ import react from '@vitejs/plugin-react';
 import { copyFileSync } from 'node:fs';
 import path from 'path';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
+import { canShowUnpublished } from './src/config/unpublished';
+import { resolveAboutPage } from './src/content/about-page-source';
+import { resolveHomeSections } from './src/content/home-gated-sections';
+import { resolveCasePages } from './src/content/case-page-sources';
+import { resolvePodPages } from './src/content/pod-page-sources';
+import { resolveTeamPages } from './src/content/team-page-sources';
+import { resolveTrustPage } from './src/content/trust-page-source';
 
 const copyDotfiles = {
   name: 'copy-dotfiles',
@@ -60,7 +67,7 @@ const formApiDev: Plugin = {
   },
 };
 
-export default defineConfig(({ isSsrBuild, mode }) => {
+export default defineConfig(({ command, isSsrBuild, mode }) => {
   // Server-only secrets for the dev form API (never exposed: no VITE_ prefix)
   const env = loadEnv(mode, process.cwd(), '');
   const serverEnv = [
@@ -72,11 +79,24 @@ export default defineConfig(({ isSsrBuild, mode }) => {
     if (env[key] && !process.env[key]) process.env[key] = env[key];
   }
 
+  // Local review switch; dev server only, ignored by every build
+  const showUnpublished = canShowUnpublished(command, process.env);
+  if (showUnpublished) console.warn('SHOW_UNPUBLISHED=1: unpublished content is shown. Local review only.');
+  else if (process.env.SHOW_UNPUBLISHED) console.warn('SHOW_UNPUBLISHED is ignored: it must be 1, and it only works in the local dev server (npm run dev).');
+
   return {
     base: '/',
     // /staging/* pages: built locally and on preview deploys, never in production
     define: {
       __STAGING_PAGES__: JSON.stringify(process.env.VERCEL_ENV !== 'production'),
+      __SHOW_UNPUBLISHED__: JSON.stringify(showUnpublished),
+      // Only what may be shown, so hidden copy never reaches the public JavaScript
+      __HOME_GATED__: JSON.stringify(resolveHomeSections(showUnpublished)),
+      __POD_PAGES__: JSON.stringify(resolvePodPages(showUnpublished)),
+      __CASE_PAGES__: JSON.stringify(resolveCasePages(showUnpublished)),
+      __ABOUT_PAGE__: JSON.stringify(resolveAboutPage(showUnpublished)),
+      __TEAM_PAGES__: JSON.stringify(resolveTeamPages(showUnpublished)),
+      __TRUST_PAGE__: JSON.stringify(resolveTrustPage(showUnpublished)),
     },
     plugins: [react(), tailwindcss(), copyDotfiles, adminDevFallback, formApiDev],
     resolve: {

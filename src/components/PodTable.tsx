@@ -22,7 +22,7 @@ export function podTableColumns(showFirstLiveRelease = POD_TABLE_SETTINGS.showFi
 
 /**
  * The pod comparison table: a real <table>, the pod name as each row's header.
- * A shown cell that still holds "[[...]]" fails the build rather than publish it.
+ * A shown cell that is null or still holds "[[...]]" fails the build rather than publish it.
  */
 export default function PodTable({
   rows = POD_TABLE_ROWS,
@@ -34,7 +34,7 @@ export default function PodTable({
   const columns = podTableColumns(showFirstLiveRelease);
   for (const row of rows) {
     const shown = [row.pod, ...columns.map(column => row[column])];
-    if (hasMissingFact(...shown)) fail('PodTable', `"${row.pod}" has a missing fact ([[...]]) in a shown column`);
+    if (shown.includes(null) || hasMissingFact(...shown)) fail('PodTable', `"${row.pod}" has a missing fact in a shown column`);
   }
 
   const cell = 'px-4 py-3 align-top text-sm text-[#555555] leading-relaxed';

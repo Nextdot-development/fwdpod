@@ -1,4 +1,4 @@
-import { fail, hasMissingFact } from './rules';
+import { fail, hasMissingFact, mustHide } from './rules';
 
 export interface KeyFact {
   fact: string;
@@ -10,9 +10,14 @@ export interface KeyFact {
  * placeholder are left out; the table hides if fewer than 5 rows remain.
  * On narrow screens the table scrolls sideways inside its own box.
  */
-export default function KeyFactsTable({ rows, caption }: { rows: KeyFact[]; caption?: string }) {
-  if (rows.length > 8) fail('KeyFactsTable', `takes 5-8 rows, has ${rows.length}`);
-  const complete = rows.filter(row => !hasMissingFact(row));
+export default function KeyFactsTable({ rows, caption, maxRows = 8 }: {
+  rows: KeyFact[];
+  caption?: string;
+  /** Higher limit for one approved table with more rows. Leave it out everywhere else. */
+  maxRows?: number;
+}) {
+  if (rows.length > maxRows) fail('KeyFactsTable', `takes 5-${maxRows} rows, has ${rows.length}`);
+  const complete = rows.filter(row => !mustHide(row));
   if (complete.length < 5) {
     if (complete.length === rows.length) fail('KeyFactsTable', `takes 5-8 rows, has ${rows.length}`);
     return null;

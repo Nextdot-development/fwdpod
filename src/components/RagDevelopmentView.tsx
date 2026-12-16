@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Check } from 'lucide-react';
 import SEO from './SEO';
 import { relatedServices } from '../data/services';
+import { ORGANIZATION_REF } from '../utils/structuredData';
 
 const USE_CASES = [
   { title: 'Enterprise Knowledge Bases', desc: 'Build AI-searchable enterprise knowledge bases over your internal wikis, Confluence spaces, SharePoint, and Google Drive — surfacing accurate answers instantly.' },
@@ -53,20 +54,12 @@ const JSON_LD = {
       url: 'https://fwdpod.com/services/rag-development',
       name: 'RAG Development Services for Enterprise Data | fwdpod',
       description: 'RAG systems built on your own data — retrieval pipelines, vector search, evals and grounded answers your teams can trust, delivered by an embedded pod.',
-      breadcrumb: {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fwdpod.com/' },
-          { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://fwdpod.com/services/rag-development' },
-          { '@type': 'ListItem', position: 3, name: 'RAG Development Services', item: 'https://fwdpod.com/services/rag-development' },
-        ],
-      },
     },
     {
       '@type': 'Service',
       name: 'RAG Development Services',
       description: 'Enterprise RAG Systems and Retrieval Augmented Generation Solutions — vector database consulting, RAG chatbot development, and production-grade knowledge base architectures for enterprises.',
-      provider: { '@id': 'https://fwdpod.com/#organization' },
+      provider: ORGANIZATION_REF,
       serviceType: 'Retrieval-Augmented Generation Development',
       areaServed: 'Worldwide',
     },

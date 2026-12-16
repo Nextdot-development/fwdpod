@@ -37,7 +37,17 @@ import SecurityView from './components/SecurityView';
 import HowToEngageView from './components/HowToEngageView';
 import SolutionBriefView from './components/SolutionBriefView';
 import { SOLUTION_BRIEFS } from './content/solution-briefs';
+import PodPageView from './components/PodPageView';
+import { NEW_POD_PAGES } from './config/pod-pages';
+import CasePageView from './components/CasePageView';
+import { PUBLISHED_CASE_PAGES } from './config/case-pages';
+import TrustView from './components/TrustView';
+import { TRUST_PAGE } from './config/trust-page';
 import AboutView from './components/AboutView';
+import AboutPageView from './components/AboutPageView';
+import { ABOUT_PAGE } from './config/about-page';
+import TeamPageView from './components/TeamPageView';
+import { TEAM_PAGES } from './config/team-pages';
 import { SOLUTION_PAGE_CONTENT } from './content/solution-pages';
 import { TIME_TO_START } from './content/business-facts';
 import BlogPostView from './components/BlogPostView';
@@ -377,6 +387,10 @@ export default function App() {
             }
           />
           <Route path="/case-studies" element={<LivePodsView />} />
+          {/* One page per published CASE record (src/content/case-page-sources.ts) */}
+          {PUBLISHED_CASE_PAGES.map(page => (
+            <Route key={page.path} path={page.path} element={<CasePageView page={page} />} />
+          ))}
           {/* Old URL: the server 301s it; this catches in-app links to it */}
           <Route path="/live-pods" element={<Navigate to="/case-studies" replace />} />
           <Route path="/catalogue" element={<CatalogueRedirect />} />
@@ -402,8 +416,19 @@ export default function App() {
             <Route key={r.from} path={r.from} element={<Navigate to={r.to} replace />} />
           ))}
           <Route path="/security" element={<SecurityView />} />
+          {/* Once published (src/content/trust-page-source.ts) */}
+          {TRUST_PAGE && <Route path={TRUST_PAGE.path} element={<TrustView page={TRUST_PAGE} />} />}
           <Route path="/how-to-engage" element={<HowToEngageView />} />
-          <Route path="/about" element={<AboutView />} />
+          {/* The new page once published (src/content/about-page-source.ts), the current one until then */}
+          <Route path="/about" element={ABOUT_PAGE ? <AboutPageView page={ABOUT_PAGE} /> : <AboutView />} />
+          {/* One page per DEV record published with consent (src/content/team-page-sources.ts) */}
+          {TEAM_PAGES.map(page => (
+            <Route key={page.path} path={page.path} element={<TeamPageView page={page} />} />
+          ))}
+          {/* New pod pages, once published (src/content/pod-page-sources.ts). Listed first, so each wins over the page it replaces */}
+          {NEW_POD_PAGES.map(page => (
+            <Route key={`pod ${page.path}`} path={page.path} element={<PodPageView page={page} />} />
+          ))}
           {/* Solution pages rebuilt from their own briefs (src/content/solution-briefs.ts) */}
           {SOLUTION_BRIEFS.map(page => (
             <Route key={page.path} path={page.path} element={<SolutionBriefView page={page} />} />

@@ -5,6 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import { ArrowRight, ChevronDown, Check, ChevronRight, FileCheck, Gauge, Users, ShieldCheck } from 'lucide-react';
 import SEO, { SITE_BASE_URL } from './SEO';
 import { relatedServices } from '../data/services';
+import { ORGANIZATION_REF } from '../utils/structuredData';
 
 const PAGE_URL = `${SITE_BASE_URL}/services/data-annotation`;
 const TITLE = 'Data Annotation Services for LLM & AI | Fwdpod';
@@ -56,7 +57,7 @@ const SERVICE_LD = {
   name: 'Data Annotation Services',
   serviceType: 'AI data annotation and labeling',
   description: 'Data annotation services for LLMs, RAG systems, AI agents and voice AI, including RLHF and SFT datasets, LLM evaluation data, audio and document annotation, and PII redaction.',
-  provider: { '@type': 'Organization', name: 'Fwdpod', url: `${SITE_BASE_URL}/` },
+  provider: ORGANIZATION_REF,
   areaServed: ['US', 'GB', 'EU', 'AE', 'SA'],
   url: PAGE_URL,
 };
@@ -69,18 +70,6 @@ const FAQ_LD = {
     name: q,
     acceptedAnswer: { '@type': 'Answer', text: a },
   })),
-};
-
-// There is no services index page, so "Services" carries no URL of its own:
-// like the other service pages, it points at this service.
-const BREADCRUMB_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_BASE_URL}/` },
-    { '@type': 'ListItem', position: 2, name: 'Services', item: PAGE_URL },
-    { '@type': 'ListItem', position: 3, name: 'Data Annotation', item: PAGE_URL },
-  ],
 };
 
 const ldScript = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -100,7 +89,6 @@ export default function DataAnnotationView() {
       <Helmet>
         <script type="application/ld+json">{ldScript(SERVICE_LD)}</script>
         <script type="application/ld+json">{ldScript(FAQ_LD)}</script>
-        <script type="application/ld+json">{ldScript(BREADCRUMB_LD)}</script>
       </Helmet>
 
       {/* Hero */}

@@ -1,5 +1,5 @@
 import { h2Class, sectionClass } from '../marketing/ui';
-import { fail, hasMissingFact } from './rules';
+import { fail, hasMissingFact, mustHide } from './rules';
 
 export interface FaqItem {
   question: string;
@@ -17,6 +17,15 @@ export function faqPageJsonLd(items: FaqItem[]): Record<string, unknown> {
       acceptedAnswer: { '@type': 'Answer', text: item.answer },
     })),
   };
+}
+
+/** The FAQPage script for the questions a page shows. A pair with a gap stays out of it. */
+export function FaqJsonLd({ items }: { items: FaqItem[] }) {
+  const complete = items.filter(item => !hasMissingFact(item) && item.question.trim() && item.answer.trim());
+  if (!complete.length) return null;
+  // '<' escaped so no answer text can close the script tag
+  const jsonLd = JSON.stringify(faqPageJsonLd(complete)).replace(/</g, '\\u003c');
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />;
 }
 
 /**
@@ -37,13 +46,11 @@ export default function FaqBlock({
   title?: string;
 }) {
   if (items.length > 6) fail('FaqBlock', `takes 4-6 questions, has ${items.length}`);
-  const complete = items.filter(item => !hasMissingFact(item) && item.question.trim() && item.answer.trim());
+  const complete = items.filter(item => !mustHide(item) && item.question.trim() && item.answer.trim());
   if (complete.length < 4) {
     if (complete.length === items.length) fail('FaqBlock', `takes 4-6 questions, has ${items.length}`);
     return null;
   }
-  // '<' escaped so no answer text can close the script tag
-  const jsonLd = JSON.stringify(faqPageJsonLd(complete)).replace(/</g, '\\u003c');
 
   return (
     <section data-component="faq" aria-labelledby={`${id}-heading`} className={sectionClass}>
@@ -56,7 +63,8 @@ export default function FaqBlock({
           </div>
         ))}
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      {/* A pair with a gap only gets this far in a SHOW_UNPUBLISHED review; it stays out of the schema. */}
+      <FaqJsonLd items={complete} />
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import type { CaseRecord } from '../../content/cases';
 import { card } from '../marketing/ui';
+import { SHOW_UNPUBLISHED } from '../../config/unpublished';
 import { hasMissingFact } from './rules';
 
 const label = 'text-[10px] font-mono uppercase tracking-wider text-[#0066FF] block';
@@ -7,7 +8,8 @@ const label = 'text-[10px] font-mono uppercase tracking-wider text-[#0066FF] blo
 /** Title, industry, weeks to first live release and the primary result of a CASE. */
 export default function CaseStudyCard({ record }: { record: CaseRecord }) {
   const { title, industry, weeksToFirstLiveRelease: weeks, primaryResult } = record;
-  if (!record.published || weeks === null || hasMissingFact(title, industry, primaryResult)) return null;
+  const ready = record.published && weeks !== null && !hasMissingFact(title, industry, primaryResult);
+  if (!ready && !SHOW_UNPUBLISHED) return null;
 
   return (
     <article data-component="case-study-card" className={`${card} space-y-5`}>
@@ -19,7 +21,7 @@ export default function CaseStudyCard({ record }: { record: CaseRecord }) {
         </div>
         <div className="space-y-1">
           <dt className={label}>First live release</dt>
-          <dd className="text-sm text-[#0A0A0A]">{weeks} {weeks === 1 ? 'week' : 'weeks'}</dd>
+          <dd className="text-sm text-[#0A0A0A]">{weeks ?? (SHOW_UNPUBLISHED ? '[[weeks]]' : null)} {weeks === 1 ? 'week' : 'weeks'}</dd>
         </div>
         <div className="space-y-1 sm:col-span-2">
           <dt className={label}>Result</dt>

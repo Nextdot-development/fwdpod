@@ -17,7 +17,14 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { findPlaceholders } from './js-placeholders';
 import { rowToPost, type CmsRow } from '../src/cms/cmsPost';
+import { ABOUT_PAGE_SOURCE } from '../src/content/about-page-source';
+import { HOME_GATED_SECTIONS } from '../src/content/home-gated-sections';
+import { POD_PAGE_SOURCES } from '../src/content/pod-page-sources';
+import { TRUST_PAGE_SOURCE } from '../src/content/trust-page-source';
+import { CASES } from '../src/content/cases';
+import { DEVS } from '../src/content/devs';
 import { DROPPED_PATHS, SITE_REDIRECTS } from '../src/data/redirects';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -85,7 +92,8 @@ before(() => {
   // The build without the Supabase fetch, so the fixture file is what it reads.
   execSync(
     'npx vite build --logLevel error && npx vite build --ssr src/entry-server.tsx --outDir dist-ssr --logLevel error && node scripts/prerender.mjs && node scripts/check-no-secrets.mjs',
-    { cwd: root, stdio: 'pipe' }
+    // A production build. The review switch is on here on purpose: a build must ignore it
+    { cwd: root, stdio: 'pipe', env: { ...process.env, VERCEL_ENV: 'production', SHOW_UNPUBLISHED: '1' } }
   );
 });
 
@@ -104,7 +112,7 @@ test('a CMS post is prerendered with its SEO tags in the initial HTML', () => {
   assert.match(html, /<meta property="og:type" content="article"\/>/);
   assert.match(html, /<meta property="og:image" content="https:\/\/example\.supabase\.co\/storage\/v1\/object\/public\/blog-images\/fixture\.png"\/>/);
   assert.match(html, /twitter:card/);
-  assert.match(html, /"@type":"BlogPosting"/);
+  assert.match(html, /"@type":"Article"/);
   assert.match(html, /"@type":"FAQPage"/);
   assert.match(html, /Does the fixture have an FAQ\?/);
   assert.match(html, /<img src="https:\/\/example\.supabase\.co\/[^"]*body\.png" alt="Body image"/);
@@ -361,4 +369,220 @@ test('home: "The challenge" and "Start where you are" are gone; /our-solutions k
   assert.doesNotMatch(html, /challenge-heading|AI budgets are rising/);
   assert.doesNotMatch(html, /id="start-heading"/);
   assert.match(page('our-solutions'), /<h2 id="start-heading"[^>]*>Start where you are<\/h2>/);
+});
+
+// ── Gated home sections ─────────────────────────────────────────────────────
+test('a build ignores SHOW_UNPUBLISHED=1: no gated home copy in the HTML or the JavaScript', () => {
+  const html = page('index');
+  assert.ok(html.includes('Senior AI engineers from India.'), 'the current hero is live');
+  assert.ok(!html.includes('[['));
+  const { hero, people, results, start, faq } = HOME_GATED_SECTIONS;
+  const copy = [hero.heading, hero.subline, people.heading, results.heading, start.heading, '[[price from]]', '[[pilot fee]]', ...faq.items.map(i => i.answer)];
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  for (const text of copy) {
+    assert.ok(!html.includes(text), `in the HTML: ${text}`);
+    assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+  }
+});
+
+test('a build ignores SHOW_UNPUBLISHED=1: the current solution pages stay, no new pod copy, no /solutions/custom', () => {
+  const pages = path.join(dist, '_pages', 'solutions');
+  const html = fs.readdirSync(pages).filter(f => f.endsWith('.html')).map(f => fs.readFileSync(path.join(pages, f), 'utf8')).join('\n');
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  assert.ok(!html.includes('[['));
+  assert.ok(!fs.existsSync(path.join(pages, 'custom.html')));
+  assert.ok(!fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/solutions/custom'));
+  const voice = POD_PAGE_SOURCES.find(p => p.path === '/solutions/voice-ai')!;
+  const copy = [voice.h1, voice.answer, ...voice.sections.flatMap(s => [s.answer ?? '', ...(s.bullets ?? [])]).filter(Boolean),
+    '/solutions/custom', '[[DEV pod lead]]', '[[ElevenLabs', '[[answer block]]', 'Review note'];
+  for (const text of copy) {
+    assert.ok(!html.includes(text), `in the HTML: ${text}`);
+    assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+  }
+});
+
+test('a build has no /case-studies/* pages while every CASE record is unpublished', () => {
+  assert.ok(fs.existsSync(path.join(dist, '_pages', 'case-studies.html')));
+  assert.ok(!fs.existsSync(path.join(dist, '_pages', 'case-studies')));
+  assert.ok(!fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/case-studies/'));
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  for (const text of ['need solved?', 'What did fwdpod build?', 'What made it hard?', 'Named with permission', '/case-studies/case-0', '[[author]]', '[[stack]]']) {
+    assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+  }
+});
+
+test('a build has no /trust page while it is unpublished, and none of its copy', () => {
+  assert.ok(fs.existsSync(path.join(dist, '_pages', 'security.html')));
+  assert.ok(!fs.existsSync(path.join(dist, '_pages', 'trust.html')));
+  assert.ok(!fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/trust'));
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  const { h1, answer, company, certifications, clientData, documents } = TRUST_PAGE_SOURCE;
+  const copy = [h1, answer, company.heading, ...company.lines, certifications.heading, ...certifications.rows.map(r => r.item).filter(i => i.length > 20),
+    clientData.heading, ...clientData.bullets, documents.heading, ...documents.slots.map(s => s.label).filter(l => l.length > 12), documents.line];
+  for (const text of copy) assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+});
+
+test('a build ignores SHOW_UNPUBLISHED=1: the current /about stays, none of the new copy', () => {
+  const html = page('about');
+  assert.ok(html.includes('A team that works only on AI.'), 'the current page is live');
+  assert.ok(!html.includes('[['));
+  assert.match(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'), /\/about<\/loc>\s*<lastmod>2026-11-24</);
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  const { h1, answer, founder, leads, story, center, partners } = ABOUT_PAGE_SOURCE;
+  const copy = [h1, answer, 'is the AI engineering arm of Nextdot', founder.heading, leads.heading, "Who leads fwdpod", story.heading, story.text, 'That work taught us',
+    center.heading, center.answer, 'Retention, last 12 months', 'a client-style interview', partners.heading, ...partners.items.map(i => i.label)];
+  for (const text of copy) {
+    assert.ok(!html.includes(text), `in the HTML: ${text}`);
+    assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+  }
+});
+
+test('a build has no /team/* pages while every DEV record is unpublished, and no DEV or CASE record in the JavaScript', () => {
+  assert.ok(!fs.existsSync(path.join(dist, '_pages', 'team')) && !fs.existsSync(path.join(dist, '_pages', 'team.html')));
+  assert.ok(!fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/team'));
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  for (const text of [...DEVS.map(d => d.id), ...CASES.map(c => c.id), 'Ayush', '/team/dev-0', '[[years in']) {
+    assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+  }
+});
+
+test('the production JavaScript has no "[[" in any text, and no staging page', () => {
+  const assets = path.join(dist, 'assets');
+  const files = fs.readdirSync(assets).filter(f => f.endsWith('.js'));
+  assert.ok(files.length >= 3);
+  for (const file of files) {
+    const js = fs.readFileSync(path.join(assets, file), 'utf8');
+    assert.deepEqual(findPlaceholders(js), [], file);
+    for (const text of ['Staging only.', 'Sample Engineer', 'Review note']) assert.ok(!js.includes(text), `${file}: ${text}`);
+  }
+  assert.ok(!fs.existsSync(path.join(dist, '_pages', 'staging')));
+});
+
+test('the "[[" check finds placeholders in text, skips code, and allows only the one article', () => {
+  assert.equal(findPlaceholders('const a = "[[weeks]]", b = `x ${a} [[y]]`, c = `[[z]]`;').length, 3);
+  assert.deepEqual(findPlaceholders('const a = [["path", {}]], b = /[[]x/, c = new Map([[1, 2]]);'), []);
+  const posts = (slug: string) => `const p = JSON.parse(${JSON.stringify(JSON.stringify([{ slug, markdown: 'np.array([[1, 1]])' }]))});`;
+  assert.deepEqual(findPlaceholders(posts('inter-annotator-agreement')), []);
+  assert.equal(findPlaceholders(posts('another-article')).length, 1);
+});
+
+// ── Structured data ─────────────────────────────────────────────────────────
+const ldPages = () => {
+  const dir = path.join(dist, '_pages');
+  return fs.readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.html')).map(f => {
+    const route = `/${f.replaceAll('\\', '/').replace(/\.html$/, '')}`;
+    const html = fs.readFileSync(path.join(dir, f), 'utf8');
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(m => JSON.parse(m[1]));
+    return { route: route === '/index' ? '/' : route, html, blocks };
+  });
+};
+/** Every object in the JSON-LD, nested ones included. */
+const nodes = (value: unknown): Record<string, unknown>[] =>
+  Array.isArray(value) ? value.flatMap(nodes)
+    : value && typeof value === 'object' ? [value as Record<string, unknown>, ...Object.values(value).flatMap(nodes)] : [];
+
+test('JSON-LD: one Organization, on the home page; no other block describes fwdpod; no email', () => {
+  const orgs: string[] = [];
+  for (const { route, blocks } of ldPages()) {
+    for (const node of nodes(blocks)) {
+      if (node['@type'] === 'Organization' && node.name !== 'Nextdot') orgs.push(`${route} ${node['@id']}`);
+      assert.ok(!('email' in node) && !('contactPoint' in node), `${route}: contact details in JSON-LD`);
+      if (node['@type'] === 'Person') assert.doesNotMatch(String(node.name), /fwdpod/i, `${route}: fwdpod as a Person`);
+      for (const key of ['publisher', 'author', 'provider', 'about']) {
+        const ref = node[key] as Record<string, unknown> | undefined;
+        if (ref && ref['@type'] !== 'Person') assert.deepEqual(ref, { '@id': 'https://fwdpod.com/#organization' }, `${route} ${key}`);
+      }
+    }
+    assert.doesNotMatch(JSON.stringify(blocks), /@gmail/, route);
+  }
+  assert.deepEqual(orgs, ['/ https://fwdpod.com/#organization']);
+});
+
+test('JSON-LD: every page but Home has one BreadcrumbList, the same as the visible one, with no dead link', () => {
+  const pages = ldPages();
+  const built = new Set(pages.map(p => p.route));
+  let compared = 0;
+  for (const { route, html, blocks } of pages) {
+    const lists = nodes(blocks).filter(n => n['@type'] === 'BreadcrumbList');
+    if (route === '/' || route === '/404') {
+      assert.equal(lists.length, 0, route);
+      continue;
+    }
+    assert.equal(lists.length, 1, route);
+    const items = (lists[0].itemListElement as { position: number; name: string; item: string }[]);
+    assert.deepEqual(items.map(i => i.position), items.map((_, i) => i + 1));
+    assert.deepEqual([items[0].name, items[0].item], ['Home', 'https://fwdpod.com/']);
+    assert.equal(items.at(-1)!.item, `https://fwdpod.com${route}`);
+    for (const { item } of items) assert.ok(built.has(new URL(item).pathname), `${route}: ${item} is not a page`);
+
+    const nav = html.match(/<nav aria-label="Breadcrumb"[^>]*>(.*?)<\/nav>/s)?.[1];
+    if (!nav) {
+      assert.equal(items.length, 2, route);
+      continue;
+    }
+    compared++;
+    const decode = (s: string) => s.replace(/<[^>]+>/g, '').replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').trim();
+    const shown = [...nav.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gs)].map(m => [decode(m[2]), `https://fwdpod.com${m[1]}`]);
+    shown.push([decode(nav.match(/aria-current="page"[^>]*>(.*?)<\/(?:span|li)>/s)![1]), `https://fwdpod.com${route}`]);
+    if (shown[0][0] !== 'Home') shown.unshift(['Home', 'https://fwdpod.com/']);
+    assert.deepEqual(items.map(i => [i.name, i.item]), shown, route);
+  }
+  assert.ok(compared > 20, 'solution, category and article pages show one');
+});
+
+test('JSON-LD: each article matches its H1, description, byline and sitemap date', () => {
+  const sitemap = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
+  const articles = ldPages().filter(p => /^\/insights\/[^/]+$/.test(p.route));
+  assert.ok(articles.length > 15);
+  const decode = (s: string) => s.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+  for (const { route, html, blocks } of articles) {
+    const url = `https://fwdpod.com${route}`;
+    const found = nodes(blocks).filter(n => ['Article', 'BlogPosting'].includes(String(n['@type'])));
+    assert.deepEqual(found.map(n => n['@type']), ['Article'], route);
+    const article = found[0];
+    assert.equal(article.headline, decode(html.match(/<h1[^>]*>(.*?)<\/h1>/s)![1]));
+    assert.equal(article.description, decode(html.match(/<meta name="description" content="([^"]*)"/)![1]));
+    assert.equal(article.mainEntityOfPage, url);
+    assert.deepEqual([article.author, article.publisher], [{ '@id': 'https://fwdpod.com/#organization' }, { '@id': 'https://fwdpod.com/#organization' }]);
+    assert.equal(article.datePublished, html.match(/data-component="byline".*?<time dateTime="([^"]+)"/s)![1], route);
+    assert.equal(article.dateModified, sitemap.match(new RegExp(`<loc>${url}</loc>\\s*<lastmod>([^<]+)<`))![1], route);
+  }
+});
+
+test('JSON-LD: a Service on each solution page, the site name once, and no [[ or empty field', () => {
+  for (const { route, html, blocks } of ldPages()) {
+    const services = nodes(blocks).filter(n => n['@type'] === 'Service');
+    assert.equal(services.length, route.startsWith('/solutions/') ? 1 : 0, route);
+    for (const service of services) {
+      assert.deepEqual(Object.keys(service), ['@context', '@type', '@id', 'name', 'serviceType', 'description', 'url', 'provider', 'areaServed']);
+      assert.equal(service.description, html.match(/<meta name="description" content="([^"]*)"/)![1].replaceAll('&#x27;', "'").replaceAll('&amp;', '&'));
+    }
+    for (const node of nodes(blocks)) {
+      if (node['@type'] === 'WebSite') assert.equal(node.name, 'fwdpod');
+      for (const [key, value] of Object.entries(node)) {
+        assert.ok(value !== '' && value !== null && !(Array.isArray(value) && !value.length), `${route}: ${key} is empty`);
+        if (key !== 'articleBody') assert.ok(!(typeof value === 'string' && value.includes('[[')), `${route}: ${key} has a gap`);
+      }
+    }
+    assert.ok(nodes(blocks).filter(n => n['@type'] === 'FAQPage').length <= 1, `${route}: more than one FAQPage`);
+  }
+});
+
+test('JSON-LD: each solution page has one FAQPage with exactly the questions and answers it shows', () => {
+  const text = (s: string) => s.replace(/<[^>]+>/g, '').replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+  const pages = ldPages().filter(p => p.route.startsWith('/solutions/'));
+  assert.equal(pages.length, 7);
+  for (const { route, html, blocks } of pages) {
+    const faqs = nodes(blocks).filter(n => n['@type'] === 'FAQPage');
+    assert.equal(faqs.length, 1, route);
+    const shown = [...html.matchAll(/<details.*?<h3[^>]*>(.*?)<\/h3>.*?<\/summary><div[^>]*>(.*?)<\/div><\/details>/gs)].map(m => [text(m[1]), text(m[2])]);
+    assert.ok(shown.length > 0, route);
+    assert.deepEqual((faqs[0].mainEntity as any[]).map(q => [q.name, q.acceptedAnswer.text]), shown, route);
+  }
 });

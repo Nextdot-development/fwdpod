@@ -1,20 +1,17 @@
 import type { BlogPost } from '../../data/blogCatalog';
-import { absoluteImageUrl, INSIGHTS_PATH, postPath, toPlainText } from '../../data/blogCatalog';
-import { categoryPath, getCategory, type BlogCategoryDef } from '../../data/blogCategories';
-import { SITE_BASE_URL, SITE_NAME } from '../SEO';
+import { absoluteImageUrl, INSIGHTS_PATH, postLastmod, postPath, toPlainText } from '../../data/blogCatalog';
+import { categoryPath, type BlogCategoryDef } from '../../data/blogCategories';
+import { SITE_BASE_URL } from '../SEO';
+import { ORGANIZATION_REF, WEBSITE_REF, type Trail } from '../../utils/structuredData';
 
 export const BLOG_TITLE = 'AI Engineering Insights and Articles | Fwdpod';
 export const BLOG_DESCRIPTION =
   'Deep-dives into LLM agent architectures, RAG systems, voice AI pipelines, enterprise compliance AI, and the economics of productised AI engineering teams.';
 
+const INSIGHTS_LINK = { label: 'Insights', href: INSIGHTS_PATH };
+
 export function postUrl(post: BlogPost): string {
   return `${SITE_BASE_URL}${postPath(post)}`;
-}
-
-function postAuthor(post: BlogPost) {
-  return post.author === SITE_NAME
-    ? { '@id': `${SITE_BASE_URL}/#organization` }
-    : { '@type': 'Person', name: post.author };
 }
 
 /** Listing page: the Blog entity and the posts it shows. */
@@ -29,20 +26,13 @@ export function buildBlogListSchema(posts: BlogPost[]) {
         url: pageUrl,
         name: BLOG_TITLE,
         description: BLOG_DESCRIPTION,
-        isPartOf: { '@id': `${SITE_BASE_URL}/#website` },
-        breadcrumb: {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_BASE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: 'Insights', item: pageUrl },
-          ],
-        },
+        isPartOf: WEBSITE_REF,
       },
       {
         '@type': 'Blog',
         '@id': `${SITE_BASE_URL}/#blog-entity`,
         name: 'Fwdpod Insights',
-        publisher: { '@id': `${SITE_BASE_URL}/#organization` },
+        publisher: ORGANIZATION_REF,
         // Placeholder cards carry no real article, so they stay out of schema
         blogPost: posts
           .filter(post => !post.placeholder)
@@ -50,7 +40,7 @@ export function buildBlogListSchema(posts: BlogPost[]) {
             '@type': 'BlogPosting',
             headline: post.title,
             description: post.excerpt,
-            author: postAuthor(post),
+            author: ORGANIZATION_REF,
             datePublished: post.isoDate,
             url: postUrl(post),
             keywords: post.category,
@@ -61,9 +51,8 @@ export function buildBlogListSchema(posts: BlogPost[]) {
 }
 
 /**
- * Category page: a CollectionPage listing the posts it shows, plus the
- * breadcrumb trail. Only the posts on this page are listed, so the ItemList
- * matches what a reader sees.
+ * Category page: a CollectionPage listing the posts it shows. Only the posts on
+ * this page are listed, so the ItemList matches what a reader sees.
  */
 export function buildCategorySchema(
   category: BlogCategoryDef,
@@ -80,20 +69,7 @@ export function buildCategorySchema(
         url: pageUrl,
         name: category.seoTitle,
         description: category.metaDescription,
-        isPartOf: { '@id': `${SITE_BASE_URL}/#website` },
-        breadcrumb: {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_BASE_URL}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Insights',
-              item: `${SITE_BASE_URL}${INSIGHTS_PATH}`,
-            },
-            { '@type': 'ListItem', position: 3, name: category.name, item: pageUrl },
-          ],
-        },
+        isPartOf: WEBSITE_REF,
         mainEntity: {
           '@type': 'ItemList',
           itemListOrder: 'https://schema.org/ItemListOrderDescending',
@@ -110,8 +86,18 @@ export function buildCategorySchema(
   };
 }
 
+/** Insights / category / article, as shown above the article. */
+export function articleTrail(post: BlogPost): Trail {
+  return { links: [INSIGHTS_LINK, { label: post.category, href: categoryPath(post.categorySlug) }], name: post.title };
+}
+
+/** Insights / category, as shown above the category's articles. */
+export function categoryTrail(category: BlogCategoryDef): Trail {
+  return { links: [INSIGHTS_LINK], name: category.name };
+}
+
 /**
- * Article page: one WebPage, one BlogPosting, and one FAQPage when the body
+ * Article page: one WebPage, one Article, and one FAQPage when the body
  * has an FAQ section. Nothing here is asserted that the page does not show.
  */
 export function buildArticleSchema(post: BlogPost) {
@@ -126,35 +112,23 @@ export function buildArticleSchema(post: BlogPost) {
         url,
         name: `${post.title} | Fwdpod Insights`,
         description: post.excerpt,
-        isPartOf: { '@id': `${SITE_BASE_URL}/#website` },
-        breadcrumb: {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_BASE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: 'Insights', item: `${SITE_BASE_URL}${INSIGHTS_PATH}` },
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: getCategory(post.categorySlug)?.name ?? post.category,
-              item: `${SITE_BASE_URL}${categoryPath(post.categorySlug)}`,
-            },
-            { '@type': 'ListItem', position: 4, name: post.title, item: url },
-          ],
-        },
+        isPartOf: WEBSITE_REF,
       },
       {
-        '@type': 'BlogPosting',
+        '@type': 'Article',
         '@id': `${url}#article`,
-        mainEntityOfPage: { '@id': `${url}#webpage` },
+        mainEntityOfPage: url,
         headline: post.title,
         description: post.excerpt,
         articleBody: toPlainText(post.content),
         articleSection: post.category,
         keywords: post.keywords?.length ? post.keywords.join(', ') : post.category,
-        author: postAuthor(post),
-        publisher: { '@id': `${SITE_BASE_URL}/#organization` },
+        // The Organization for every article until named authors exist
+        author: ORGANIZATION_REF,
+        publisher: ORGANIZATION_REF,
         datePublished: post.isoDate,
-        dateModified: post.modifiedIsoDate ?? post.isoDate,
+        // The date the sitemap gives
+        dateModified: postLastmod(post),
         image: post.image
           ? {
               '@type': 'ImageObject',

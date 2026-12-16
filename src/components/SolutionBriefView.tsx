@@ -5,8 +5,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import SEO from './SEO';
+import SolutionBreadcrumb, { solutionTrail } from './marketing/SolutionBreadcrumb';
 import { card, h2Class, sectionClass } from './marketing/ui';
 import FaqCards from './marketing/FaqCards';
+import { FaqJsonLd } from './seo/FaqBlock';
+import { serviceJsonLd } from '../utils/structuredData';
 import type { SolutionBrief } from '../content/solution-briefs';
 
 const label = 'text-[10px] font-mono uppercase tracking-wider text-[#0066FF] block';
@@ -17,21 +20,11 @@ export default function SolutionBriefView({ page }: { page: SolutionBrief }) {
 
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={page.title} description={page.description} canonical={page.path} />
+      <SEO title={page.title} description={page.description} canonical={page.path} breadcrumb={solutionTrail(page)} jsonLd={serviceJsonLd(page)} />
 
       {/* 1. Title, H1, subhead */}
       <section className="pt-2 pb-4 space-y-5 max-w-3xl" aria-labelledby="solution-heading">
-        <nav aria-label="Breadcrumb" className="text-xs font-mono uppercase tracking-widest">
-          <Link to="/our-solutions" className="text-[#555555] hover:text-[#0066FF]">Solutions</Link>
-          {page.parent && (
-            <>
-              <span className="text-[#555555]"> / </span>
-              <Link to={page.parent.href} className="text-[#555555] hover:text-[#0066FF]">{page.parent.label}</Link>
-            </>
-          )}
-          <span className="text-[#555555]"> / </span>
-          <span className="text-[#0066FF]" aria-current="page">{page.name}</span>
-        </nav>
+        <SolutionBreadcrumb parent={page.parent} name={page.name} />
         <h1 id="solution-heading" className="text-4xl md:text-5xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.08] text-balance">
           {page.h1 ?? page.name}
         </h1>
@@ -163,6 +156,7 @@ export default function SolutionBriefView({ page }: { page: SolutionBrief }) {
           items={page.faqs.map(faq => ({ key: faq.q, question: faq.q, answer: faq.a }))}
           className="max-w-3xl"
         />
+        <FaqJsonLd items={page.faqs.map(faq => ({ question: faq.q, answer: faq.a }))} />
       </section>
 
       {/* 11. Tools. [CONFIRM logos] */}

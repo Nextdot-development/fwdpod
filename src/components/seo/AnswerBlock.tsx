@@ -1,4 +1,4 @@
-import { fail, hasMissingFact, wordCount } from './rules';
+import { fail, hasMissingFact, mustHide, wordCount } from './rules';
 
 export interface AnswerBlockProps {
   text: string;
@@ -15,9 +15,10 @@ export interface AnswerBlockProps {
  * so it reads (and is quoted) as one self-contained answer. Plain text only.
  */
 export default function AnswerBlock({ text, minWords = 40 }: AnswerBlockProps) {
-  if (hasMissingFact(text)) return null;
+  if (mustHide(text)) return null;
   const words = wordCount(text);
-  if (words < minWords || words > 60) fail('AnswerBlock', `needs ${minWords}-60 words, has ${words}: "${text.slice(0, 60)}..."`);
+  // Text with a gap only gets this far in a SHOW_UNPUBLISHED review; its length is checked once filled
+  if (!hasMissingFact(text) && (words < minWords || words > 60)) fail('AnswerBlock', `needs ${minWords}-60 words, has ${words}: "${text.slice(0, 60)}..."`);
 
   return (
     <p data-component="answer-block" className="max-w-3xl text-lg md:text-xl text-[#0A0A0A] leading-relaxed">

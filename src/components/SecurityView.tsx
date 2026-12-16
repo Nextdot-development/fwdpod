@@ -14,6 +14,7 @@ import SecurityTiles from './marketing/SecurityTiles';
 import { eyebrow, BookingLink, h2Class, primaryButton, sectionClass } from './marketing/ui';
 import FaqCards from './marketing/FaqCards';
 import { REPLACEMENT_WINDOW } from '../content/business-facts';
+import { WEBSITE_REF } from '../utils/structuredData';
 
 const PAGE_PATH = '/security';
 const PAGE_URL = `${SITE_BASE_URL}${PAGE_PATH}`;
@@ -69,7 +70,7 @@ const JSON_LD = {
       'url': PAGE_URL,
       'name': PAGE_TITLE,
       'description': PAGE_DESCRIPTION,
-      'isPartOf': { '@id': `${SITE_BASE_URL}/#website` },
+      'isPartOf': WEBSITE_REF,
     },
     {
       '@type': 'FAQPage',
