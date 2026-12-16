@@ -5,7 +5,8 @@
  */
 import type { ReactNode } from 'react';
 import type { TeamPage } from '../content/team-page-sources';
-import SEO from './SEO';
+import { ORGANIZATION_REF } from '../utils/structuredData';
+import SEO, { SITE_BASE_URL } from './SEO';
 import Breadcrumb from './marketing/Breadcrumb';
 import ReviewNote from './marketing/ReviewNote';
 import { h2Class, sectionClass } from './marketing/ui';
@@ -13,6 +14,7 @@ import CallToAction from './seo/CallToAction';
 import CaseStudyCard from './seo/CaseStudyCard';
 import KeyFactsTable from './seo/KeyFactsTable';
 import PersonPhoto from './seo/PersonPhoto';
+import { isFilled } from './seo/rules';
 
 const linkClass = 'text-base font-semibold text-[#0066FF] hover:underline';
 
@@ -28,9 +30,21 @@ function Section({ id, heading, children }: { id: string; heading: string; child
 export default function TeamPageView({ page }: { page: TeamPage }) {
   const { fullName, certifications, cases, publicWork, linkedin, github } = page;
   const trail = { links: [{ label: 'About', href: '/about#team' }], name: fullName };
+  const url = `${SITE_BASE_URL}${page.path}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    '@id': `${url}#person`,
+    name: fullName,
+    jobTitle: page.role,
+    image: isFilled(page.photo) ? new URL(page.photo, SITE_BASE_URL).href : undefined,
+    url,
+    sameAs: [linkedin, github],
+    worksFor: ORGANIZATION_REF,
+  };
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} breadcrumb={trail} />
+      <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} breadcrumb={trail} jsonLd={jsonLd} />
 
       <section aria-labelledby="person-heading" className="pt-2 pb-12 md:pb-16 space-y-6">
         <Breadcrumb {...trail} />

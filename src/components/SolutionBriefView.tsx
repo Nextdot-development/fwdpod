@@ -8,6 +8,7 @@ import SEO from './SEO';
 import SolutionBreadcrumb, { solutionTrail } from './marketing/SolutionBreadcrumb';
 import { card, h2Class, sectionClass } from './marketing/ui';
 import FaqCards from './marketing/FaqCards';
+import { serviceJsonLd } from '../utils/structuredData';
 import type { SolutionBrief } from '../content/solution-briefs';
 
 const label = 'text-[10px] font-mono uppercase tracking-wider text-[#0066FF] block';
@@ -18,7 +19,7 @@ export default function SolutionBriefView({ page }: { page: SolutionBrief }) {
 
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={page.title} description={page.description} canonical={page.path} breadcrumb={solutionTrail(page)} />
+      <SEO title={page.title} description={page.description} canonical={page.path} breadcrumb={solutionTrail(page)} jsonLd={serviceJsonLd(page)} />
 
       {/* 1. Title, H1, subhead */}
       <section className="pt-2 pb-4 space-y-5 max-w-3xl" aria-labelledby="solution-heading">

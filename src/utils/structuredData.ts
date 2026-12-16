@@ -10,15 +10,19 @@ export const WEBSITE_REF = { '@id': `${SITE_URL}/#website` };
 
 const GAP = /\[{2}/;
 
-/** The value without empty or [[...]] fields; undefined when nothing but an @type is left. */
-function filled(value: unknown): unknown {
+/**
+ * The value without empty or [[...]] fields; undefined when nothing but an
+ * @type is left. SEO.tsx runs every block through it. An article's own body is
+ * kept whole: "[[" there is code the article shows.
+ */
+export function filled(value: unknown): unknown {
   if (typeof value === 'string') return value.trim() && !GAP.test(value) ? value : undefined;
   if (Array.isArray(value)) {
     const items = value.map(filled).filter(item => item !== undefined);
     return items.length ? items : undefined;
   }
   if (value && typeof value === 'object') {
-    const entries = Object.entries(value).map(([key, item]) => [key, filled(item)]).filter(([, item]) => item !== undefined);
+    const entries = Object.entries(value).map(([key, item]) => [key, key === 'articleBody' ? item : filled(item)]).filter(([, item]) => item !== undefined);
     return entries.some(([key]) => key !== '@type') ? Object.fromEntries(entries) : undefined;
   }
   return value ?? undefined;
@@ -35,6 +39,31 @@ export function organizationJsonLd(settings: typeof ORGANIZATION = ORGANIZATION)
     founder: founder.name && { '@type': 'Person', ...founder },
     address: { '@type': 'PostalAddress', ...address },
   }) as Record<string, unknown>;
+}
+
+/** A byline's author: the Organization when it is fwdpod itself, otherwise the person named. */
+export function authorJsonLd({ name, href }: { name: string; href?: string }): Record<string, unknown> {
+  if (/^fwdpod( team)?$/i.test(name.trim())) return ORGANIZATION_REF;
+  return { '@type': 'Person', name, url: href && new URL(href, SITE_URL).href };
+}
+
+/**
+ * The Service a solution or pod page is about. `name` is the page's name in
+ * the menu and breadcrumb, also used as the type of service. No offers or
+ * prices until they are approved.
+ */
+export function serviceJsonLd({ path, name, description }: { path: string; name: string; description: string }): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${SITE_URL}${path}#service`,
+    name,
+    serviceType: name,
+    description,
+    url: `${SITE_URL}${path}`,
+    provider: ORGANIZATION_REF,
+    areaServed: 'Worldwide',
+  };
 }
 
 /** The links above a page, then the page's own name. Home is not listed: it always comes first. */

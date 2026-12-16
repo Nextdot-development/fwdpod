@@ -4,7 +4,8 @@
  * Built from a CASE record by src/content/case-page-sources.ts.
  */
 import type { CasePage } from '../content/case-page-sources';
-import SEO from './SEO';
+import { authorJsonLd, ORGANIZATION_REF } from '../utils/structuredData';
+import SEO, { SITE_BASE_URL } from './SEO';
 import Breadcrumb from './marketing/Breadcrumb';
 import ReviewNote from './marketing/ReviewNote';
 import { h2Class, sectionClass } from './marketing/ui';
@@ -16,9 +17,23 @@ import Testimonial from './seo/Testimonial';
 
 export default function CasePageView({ page }: { page: CasePage }) {
   const trail = { links: [{ label: 'Case studies', href: '/case-studies' }], name: page.h1 };
+  const url = `${SITE_BASE_URL}${page.path}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: page.h1,
+    description: page.answer,
+    author: authorJsonLd(page.byline.author),
+    publisher: ORGANIZATION_REF,
+    datePublished: page.byline.published,
+    dateModified: page.byline.updated,
+    mainEntityOfPage: url,
+    url,
+  };
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={`${page.h1} | Fwdpod`} description={page.metaDescription} canonical={page.path} breadcrumb={trail} />
+      <SEO title={`${page.h1} | Fwdpod`} description={page.metaDescription} canonical={page.path} breadcrumb={trail} jsonLd={jsonLd} />
 
       <section aria-labelledby="case-heading" className="pt-2 pb-12 md:pb-16 space-y-6">
         <Breadcrumb {...trail} />

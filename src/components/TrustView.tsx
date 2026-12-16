@@ -2,7 +2,8 @@
 import type { ReactNode } from 'react';
 import { Download } from 'lucide-react';
 import type { TrustPage } from '../content/trust-page-source';
-import SEO from './SEO';
+import { ORGANIZATION_REF, WEBSITE_REF } from '../utils/structuredData';
+import SEO, { SITE_BASE_URL } from './SEO';
 import ReviewNote from './marketing/ReviewNote';
 import { h2Class, sectionClass } from './marketing/ui';
 import AnswerBlock from './seo/AnswerBlock';
@@ -24,9 +25,21 @@ export default function TrustView({ page }: { page: TrustPage }) {
   const files = documents.slots.filter(slot => slot.file);
   const empty = documents.slots.filter(slot => !slot.file);
 
+  const url = `${SITE_BASE_URL}${page.path}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: page.meta.title,
+    description: page.meta.description,
+    isPartOf: WEBSITE_REF,
+    about: ORGANIZATION_REF,
+  };
+
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} breadcrumb={{ links: [], name: 'Trust Center' }} />
+      <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} breadcrumb={{ links: [], name: 'Trust Center' }} jsonLd={jsonLd} />
 
       <section aria-labelledby="trust-heading" className="pt-2 pb-12 md:pb-16 space-y-6">
         <h1 id="trust-heading" className="max-w-3xl text-4xl md:text-5xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.08] text-balance">

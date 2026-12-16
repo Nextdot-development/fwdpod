@@ -22,7 +22,7 @@
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { SITE_URL } from '../content/site-settings';
-import { breadcrumbJsonLd, type Trail } from '../utils/structuredData';
+import { breadcrumbJsonLd, filled, type Trail } from '../utils/structuredData';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -51,7 +51,7 @@ export interface SEOProps {
   articlePublishedTime?: string;
   /** ISO 8601 modified date for article pages. */
   articleModifiedTime?: string;
-  /** JSON-LD schema object(s). Use @graph for multiple schemas. */
+  /** JSON-LD schema object(s). Use @graph for multiple schemas. Empty and [[...]] fields are left out. */
   jsonLd?: Record<string, unknown>;
   /** The breadcrumb the page shows, without Home. Leave it out when it shows none. */
   breadcrumb?: Trail;
@@ -126,7 +126,7 @@ export default function SEO({
       {/* '<' is escaped so page text can never close the script tag in server HTML */}
       {jsonLd && (
         <script type="application/ld+json">
-          {JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+          {JSON.stringify(filled(jsonLd)).replace(/</g, '\\u003c')}
         </script>
       )}
       {breadcrumbLd && (

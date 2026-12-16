@@ -1,7 +1,7 @@
 import type { BlogPost } from '../../data/blogCatalog';
-import { absoluteImageUrl, INSIGHTS_PATH, postPath, toPlainText } from '../../data/blogCatalog';
+import { absoluteImageUrl, INSIGHTS_PATH, postLastmod, postPath, toPlainText } from '../../data/blogCatalog';
 import { categoryPath, type BlogCategoryDef } from '../../data/blogCategories';
-import { SITE_BASE_URL, SITE_NAME } from '../SEO';
+import { SITE_BASE_URL } from '../SEO';
 import { ORGANIZATION_REF, WEBSITE_REF, type Trail } from '../../utils/structuredData';
 
 export const BLOG_TITLE = 'AI Engineering Insights and Articles | Fwdpod';
@@ -12,13 +12,6 @@ const INSIGHTS_LINK = { label: 'Insights', href: INSIGHTS_PATH };
 
 export function postUrl(post: BlogPost): string {
   return `${SITE_BASE_URL}${postPath(post)}`;
-}
-
-/** Articles credited to the company, or to its team, point to the Organization. */
-function postAuthor(post: BlogPost) {
-  return post.author === SITE_NAME || post.author === `${SITE_NAME} Team`
-    ? ORGANIZATION_REF
-    : { '@type': 'Person', name: post.author };
 }
 
 /** Listing page: the Blog entity and the posts it shows. */
@@ -47,7 +40,7 @@ export function buildBlogListSchema(posts: BlogPost[]) {
             '@type': 'BlogPosting',
             headline: post.title,
             description: post.excerpt,
-            author: postAuthor(post),
+            author: ORGANIZATION_REF,
             datePublished: post.isoDate,
             url: postUrl(post),
             keywords: post.category,
@@ -104,7 +97,7 @@ export function categoryTrail(category: BlogCategoryDef): Trail {
 }
 
 /**
- * Article page: one WebPage, one BlogPosting, and one FAQPage when the body
+ * Article page: one WebPage, one Article, and one FAQPage when the body
  * has an FAQ section. Nothing here is asserted that the page does not show.
  */
 export function buildArticleSchema(post: BlogPost) {
@@ -122,18 +115,20 @@ export function buildArticleSchema(post: BlogPost) {
         isPartOf: WEBSITE_REF,
       },
       {
-        '@type': 'BlogPosting',
+        '@type': 'Article',
         '@id': `${url}#article`,
-        mainEntityOfPage: { '@id': `${url}#webpage` },
+        mainEntityOfPage: url,
         headline: post.title,
         description: post.excerpt,
         articleBody: toPlainText(post.content),
         articleSection: post.category,
         keywords: post.keywords?.length ? post.keywords.join(', ') : post.category,
-        author: postAuthor(post),
+        // The Organization for every article until named authors exist
+        author: ORGANIZATION_REF,
         publisher: ORGANIZATION_REF,
         datePublished: post.isoDate,
-        dateModified: post.modifiedIsoDate ?? post.isoDate,
+        // The date the sitemap gives
+        dateModified: postLastmod(post),
         image: post.image
           ? {
               '@type': 'ImageObject',

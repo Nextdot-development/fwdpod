@@ -27,6 +27,7 @@ import SecurityTiles from './marketing/SecurityTiles';
 import StackInfographic from './marketing/StackInfographic';
 import HomeSections from './marketing/HomeSections';
 import { HomeFaq, HomeHero } from './marketing/HomeGatedSections';
+import { ORGANIZATION } from '../content/site-settings';
 import { ORGANIZATION_REF, WEBSITE_REF, organizationJsonLd } from '../utils/structuredData';
 
 // ── Page metadata ────────────────────────────────────────────────────────────
@@ -43,7 +44,7 @@ const HOME_JSON_LD = {
       '@type': 'WebSite',
       '@id': 'https://fwdpod.com/#website',
       'url': 'https://fwdpod.com/',
-      'name': 'Fwdpod',
+      'name': ORGANIZATION.name,
       'description': 'AI engineers and AI engineering pods from India',
       'publisher': ORGANIZATION_REF,
       'inLanguage': 'en-US',

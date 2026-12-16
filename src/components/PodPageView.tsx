@@ -4,6 +4,7 @@
  * Copy lives in src/content/pod-page-sources.ts.
  */
 import type { PodPage } from '../content/pod-page-sources';
+import { serviceJsonLd } from '../utils/structuredData';
 import SEO from './SEO';
 import ReviewNote from './marketing/ReviewNote';
 import SolutionBreadcrumb, { solutionTrail } from './marketing/SolutionBreadcrumb';
@@ -19,7 +20,13 @@ import TeamCard from './seo/TeamCard';
 export default function PodPageView({ page }: { page: PodPage }) {
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} breadcrumb={solutionTrail(page.breadcrumb)} />
+      <SEO
+        title={page.meta.title}
+        description={page.meta.description}
+        canonical={page.path}
+        breadcrumb={solutionTrail(page.breadcrumb)}
+        jsonLd={serviceJsonLd({ path: page.path, name: page.breadcrumb.name, description: page.meta.description })}
+      />
 
       <section aria-labelledby="pod-heading" className="pt-2 pb-12 md:pb-16 space-y-6">
         <SolutionBreadcrumb {...page.breadcrumb} />

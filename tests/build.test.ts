@@ -112,7 +112,7 @@ test('a CMS post is prerendered with its SEO tags in the initial HTML', () => {
   assert.match(html, /<meta property="og:type" content="article"\/>/);
   assert.match(html, /<meta property="og:image" content="https:\/\/example\.supabase\.co\/storage\/v1\/object\/public\/blog-images\/fixture\.png"\/>/);
   assert.match(html, /twitter:card/);
-  assert.match(html, /"@type":"BlogPosting"/);
+  assert.match(html, /"@type":"Article"/);
   assert.match(html, /"@type":"FAQPage"/);
   assert.match(html, /Does the fixture have an FAQ\?/);
   assert.match(html, /<img src="https:\/\/example\.supabase\.co\/[^"]*body\.png" alt="Body image"/);
@@ -534,4 +534,42 @@ test('JSON-LD: every page but Home has one BreadcrumbList, the same as the visib
     assert.deepEqual(items.map(i => [i.name, i.item]), shown, route);
   }
   assert.ok(compared > 20, 'solution, category and article pages show one');
+});
+
+test('JSON-LD: each article matches its H1, description, byline and sitemap date', () => {
+  const sitemap = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
+  const articles = ldPages().filter(p => /^\/insights\/[^/]+$/.test(p.route));
+  assert.ok(articles.length > 15);
+  const decode = (s: string) => s.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+  for (const { route, html, blocks } of articles) {
+    const url = `https://fwdpod.com${route}`;
+    const found = nodes(blocks).filter(n => ['Article', 'BlogPosting'].includes(String(n['@type'])));
+    assert.deepEqual(found.map(n => n['@type']), ['Article'], route);
+    const article = found[0];
+    assert.equal(article.headline, decode(html.match(/<h1[^>]*>(.*?)<\/h1>/s)![1]));
+    assert.equal(article.description, decode(html.match(/<meta name="description" content="([^"]*)"/)![1]));
+    assert.equal(article.mainEntityOfPage, url);
+    assert.deepEqual([article.author, article.publisher], [{ '@id': 'https://fwdpod.com/#organization' }, { '@id': 'https://fwdpod.com/#organization' }]);
+    assert.equal(article.datePublished, html.match(/data-component="byline".*?<time dateTime="([^"]+)"/s)![1], route);
+    assert.equal(article.dateModified, sitemap.match(new RegExp(`<loc>${url}</loc>\\s*<lastmod>([^<]+)<`))![1], route);
+  }
+});
+
+test('JSON-LD: a Service on each solution page, the site name once, and no [[ or empty field', () => {
+  for (const { route, html, blocks } of ldPages()) {
+    const services = nodes(blocks).filter(n => n['@type'] === 'Service');
+    assert.equal(services.length, route.startsWith('/solutions/') ? 1 : 0, route);
+    for (const service of services) {
+      assert.deepEqual(Object.keys(service), ['@context', '@type', '@id', 'name', 'serviceType', 'description', 'url', 'provider', 'areaServed']);
+      assert.equal(service.description, html.match(/<meta name="description" content="([^"]*)"/)![1].replaceAll('&#x27;', "'").replaceAll('&amp;', '&'));
+    }
+    for (const node of nodes(blocks)) {
+      if (node['@type'] === 'WebSite') assert.equal(node.name, 'fwdpod');
+      for (const [key, value] of Object.entries(node)) {
+        assert.ok(value !== '' && value !== null && !(Array.isArray(value) && !value.length), `${route}: ${key} is empty`);
+        if (key !== 'articleBody') assert.ok(!(typeof value === 'string' && value.includes('[[')), `${route}: ${key} has a gap`);
+      }
+    }
+    assert.ok(nodes(blocks).filter(n => n['@type'] === 'FAQPage').length <= 1, `${route}: more than one FAQPage`);
+  }
 });
