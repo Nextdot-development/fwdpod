@@ -100,7 +100,7 @@ export const HOME_GATED_SECTIONS: HomeSectionSource = {
   },
 };
 
-const hasGap = (value: unknown): boolean => JSON.stringify(value).includes('[[');
+export const hasGap = (value: unknown): boolean => JSON.stringify(value).includes('[[');
 
 /**
  * The sections the site may show. Throws, failing the build, when a section is

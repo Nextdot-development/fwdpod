@@ -19,6 +19,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { rowToPost, type CmsRow } from '../src/cms/cmsPost';
 import { HOME_GATED_SECTIONS } from '../src/content/home-gated-sections';
+import { POD_PAGE_SOURCES } from '../src/content/pod-page-sources';
 import { DROPPED_PATHS, SITE_REDIRECTS } from '../src/data/redirects';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -375,6 +376,23 @@ test('a build ignores SHOW_UNPUBLISHED=1: no gated home copy in the HTML or the 
   const copy = [hero.heading, hero.subline, people.heading, results.heading, start.heading, '[[price from]]', '[[pilot fee]]', ...faq.items.slice(0, 2).map(i => i.answer)];
   const assets = path.join(dist, 'assets');
   const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  for (const text of copy) {
+    assert.ok(!html.includes(text), `in the HTML: ${text}`);
+    assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+  }
+});
+
+test('a build ignores SHOW_UNPUBLISHED=1: the current solution pages stay, no new pod copy, no /solutions/custom', () => {
+  const pages = path.join(dist, '_pages', 'solutions');
+  const html = fs.readdirSync(pages).filter(f => f.endsWith('.html')).map(f => fs.readFileSync(path.join(pages, f), 'utf8')).join('\n');
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  assert.ok(!html.includes('[['));
+  assert.ok(!fs.existsSync(path.join(pages, 'custom.html')));
+  assert.ok(!fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/solutions/custom'));
+  const voice = POD_PAGE_SOURCES.find(p => p.path === '/solutions/voice-ai')!;
+  const copy = [voice.h1, voice.answer, ...voice.sections.flatMap(s => [s.answer ?? '', ...(s.bullets ?? [])]).filter(Boolean),
+    '/solutions/custom', '[[DEV pod lead]]', '[[ElevenLabs', '[[answer block]]', 'Review note'];
   for (const text of copy) {
     assert.ok(!html.includes(text), `in the HTML: ${text}`);
     assert.ok(!js.includes(text), `in the JavaScript: ${text}`);

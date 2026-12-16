@@ -37,6 +37,8 @@ import SecurityView from './components/SecurityView';
 import HowToEngageView from './components/HowToEngageView';
 import SolutionBriefView from './components/SolutionBriefView';
 import { SOLUTION_BRIEFS } from './content/solution-briefs';
+import PodPageView from './components/PodPageView';
+import { NEW_POD_PAGES } from './config/pod-pages';
 import AboutView from './components/AboutView';
 import { SOLUTION_PAGE_CONTENT } from './content/solution-pages';
 import { TIME_TO_START } from './content/business-facts';
@@ -404,6 +406,10 @@ export default function App() {
           <Route path="/security" element={<SecurityView />} />
           <Route path="/how-to-engage" element={<HowToEngageView />} />
           <Route path="/about" element={<AboutView />} />
+          {/* New pod pages, once published (src/content/pod-page-sources.ts). Listed first, so each wins over the page it replaces */}
+          {NEW_POD_PAGES.map(page => (
+            <Route key={`pod ${page.path}`} path={page.path} element={<PodPageView page={page} />} />
+          ))}
           {/* Solution pages rebuilt from their own briefs (src/content/solution-briefs.ts) */}
           {SOLUTION_BRIEFS.map(page => (
             <Route key={page.path} path={page.path} element={<SolutionBriefView page={page} />} />

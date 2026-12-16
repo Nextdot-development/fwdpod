@@ -4,6 +4,7 @@ import { PLACEHOLDER_PAGES } from '../data/navigation';
 import { SITE_REDIRECTS, type SiteRedirect } from '../data/redirects';
 import { SOLUTION_PAGE_CONTENT, SOLUTION_PAGES_INDEXABLE } from '../content/solution-pages';
 import { SOLUTION_BRIEFS } from '../content/solution-briefs';
+import { NEW_POD_PAGES } from '../config/pod-pages';
 import { STAGING_PAGES_ENABLED } from '../config/staging';
 
 /** Rendered for local and preview builds only; noindex and never in the sitemap. */
@@ -96,7 +97,10 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
     ...PLACEHOLDER_PAGES.map(page => ({ path: page.href, indexable: false })),
     ...(STAGING_PAGES_ENABLED ? STAGING_PATHS.map(path => ({ path, indexable: false })) : []),
     // Solution pages rebuilt from their own briefs: indexed, dated
-    ...SOLUTION_BRIEFS.map(page => ({ path: page.path, lastmod: page.lastmod })),
+    ...SOLUTION_BRIEFS.filter(page => !NEW_POD_PAGES.some(pod => pod.path === page.path))
+      .map(page => ({ path: page.path, lastmod: page.lastmod })),
+    // New pod pages, once published
+    ...NEW_POD_PAGES.map(page => ({ path: page.path, lastmod: page.byline.updated })),
     // The remaining solution pages: noindex until SOLUTION_PAGES_INDEXABLE is set
     ...SOLUTION_PAGE_CONTENT.map(page => ({ path: page.href, indexable: SOLUTION_PAGES_INDEXABLE })),
     // Every published article, from content/blog/ and the CMS, gets its own

@@ -5,12 +5,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import { createServer } from 'vite';
 import { canShowUnpublished } from '../src/config/unpublished';
 import { emptyCase } from '../src/content/cases';
 import { emptyDev } from '../src/content/devs';
 import { HOME_GATED_SECTIONS, resolveHomeSections } from '../src/content/home-gated-sections';
+import { withDevRender } from './dev-render';
 
 const HIDDEN = { hero: null, people: null, results: null, start: null, faq: null };
 
@@ -53,24 +52,9 @@ test('a published FAQ leaves out the question that still has a gap', () => {
 });
 
 async function devHome(flag: string | undefined): Promise<string> {
-  const saved = { ...process.env };
-  for (const key of ['VERCEL', 'VERCEL_ENV', 'CI', 'SHOW_UNPUBLISHED']) delete process.env[key];
-  if (flag) process.env.SHOW_UNPUBLISHED = flag;
-  const server = await createServer({
-    root: path.resolve(import.meta.dirname, '..'),
-    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-    optimizeDeps: { noDiscovery: true },
-    appType: 'custom',
-    logLevel: 'error',
-  });
-  try {
-    const { render } = await server.ssrLoadModule('/src/entry-server.tsx');
-    return render('/').appHtml.replaceAll('&#x27;', "'").replaceAll('&amp;', '&');
-  } finally {
-    await server.close();
-    for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
-    Object.assign(process.env, saved);
-  }
+  let html = '';
+  await withDevRender(flag, render => { html = render('/'); });
+  return html;
 }
 
 test('dev server with the switch: every gated section shows, in order, with one H1', async () => {
