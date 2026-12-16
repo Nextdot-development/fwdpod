@@ -5,7 +5,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import SEO from './SEO';
-import SolutionBreadcrumb from './marketing/SolutionBreadcrumb';
+import SolutionBreadcrumb, { solutionTrail } from './marketing/SolutionBreadcrumb';
 import { card, h2Class, sectionClass } from './marketing/ui';
 import FaqCards from './marketing/FaqCards';
 import type { SolutionBrief } from '../content/solution-briefs';
@@ -18,7 +18,7 @@ export default function SolutionBriefView({ page }: { page: SolutionBrief }) {
 
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={page.title} description={page.description} canonical={page.path} />
+      <SEO title={page.title} description={page.description} canonical={page.path} breadcrumb={solutionTrail(page)} />
 
       {/* 1. Title, H1, subhead */}
       <section className="pt-2 pb-4 space-y-5 max-w-3xl" aria-labelledby="solution-heading">

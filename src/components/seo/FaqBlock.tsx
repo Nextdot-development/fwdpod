@@ -1,5 +1,5 @@
 import { h2Class, sectionClass } from '../marketing/ui';
-import { fail, mustHide } from './rules';
+import { fail, hasMissingFact, mustHide } from './rules';
 
 export interface FaqItem {
   question: string;
@@ -42,8 +42,9 @@ export default function FaqBlock({
     if (complete.length === items.length) fail('FaqBlock', `takes 4-6 questions, has ${items.length}`);
     return null;
   }
+  // A pair with a gap only gets this far in a SHOW_UNPUBLISHED review; it stays out of the schema.
   // '<' escaped so no answer text can close the script tag
-  const jsonLd = JSON.stringify(faqPageJsonLd(complete)).replace(/</g, '\\u003c');
+  const jsonLd = JSON.stringify(faqPageJsonLd(complete.filter(item => !hasMissingFact(item)))).replace(/</g, '\\u003c');
 
   return (
     <section data-component="faq" aria-labelledby={`${id}-heading`} className={sectionClass}>

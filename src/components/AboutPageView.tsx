@@ -6,6 +6,7 @@ import { h2Class, sectionClass } from './marketing/ui';
 import AnswerBlock from './seo/AnswerBlock';
 import KeyFactsTable from './seo/KeyFactsTable';
 import TeamCard from './seo/TeamCard';
+import { ORGANIZATION_REF, WEBSITE_REF } from '../utils/structuredData';
 
 const PAGE_URL = `${SITE_BASE_URL}/about`;
 const bodyText = 'max-w-3xl text-base text-[#555555] leading-relaxed';
@@ -28,8 +29,8 @@ export default function AboutPageView({ page }: { page: AboutPage }) {
     'url': PAGE_URL,
     'name': meta.title,
     'description': meta.description,
-    'isPartOf': { '@id': `${SITE_BASE_URL}/#website` },
-    'about': { '@id': `${SITE_BASE_URL}/#organization` },
+    'isPartOf': WEBSITE_REF,
+    'about': ORGANIZATION_REF,
   };
 
   return (

@@ -27,6 +27,7 @@ import SecurityTiles from './marketing/SecurityTiles';
 import StackInfographic from './marketing/StackInfographic';
 import HomeSections from './marketing/HomeSections';
 import { HomeFaq, HomeHero } from './marketing/HomeGatedSections';
+import { ORGANIZATION_REF, WEBSITE_REF, organizationJsonLd } from '../utils/structuredData';
 
 // ── Page metadata ────────────────────────────────────────────────────────────
 const PAGE_TITLE = 'AI Engineers and AI Pods from India | Fwdpod';
@@ -37,52 +38,14 @@ const PAGE_DESCRIPTION =
 const HOME_JSON_LD = {
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': 'https://fwdpod.com/#organization',
-      'name': 'Fwdpod',
-      'alternateName': 'Fwdpod.com',
-      'url': 'https://fwdpod.com/',
-      // TODO(assets): favicon.svg stands in for a logo; replace with a real logo image
-      'logo': {
-        '@type': 'ImageObject',
-        '@id': 'https://fwdpod.com/#logo',
-        'url': 'https://fwdpod.com/favicon.svg',
-        'contentUrl': 'https://fwdpod.com/favicon.svg',
-        'caption': 'Fwdpod logo'
-      },
-      // TODO(profiles): Clutch, G2, Crunchbase and LinkedIn profile URLs
-      'sameAs': [],
-      'description': 'Fwdpod places pre-vetted senior AI engineers from India inside enterprise teams: one specialist or a full AI engineering pod of 4–6 people, hourly or full-time, across agents and applications, voice AI, context and knowledge, models, data and annotation, trust and compliance, and operations (LLMOps).',
-      'slogan': 'AI engineering pods',
-      'knowsAbout': [
-        'AI Engineering',
-        'AI Agents',
-        'Voice AI',
-        'RAG Systems',
-        'Model Selection and Fine-Tuning',
-        'Data Annotation',
-        'AI Trust and Compliance',
-        'LLMOps',
-        'Machine Learning'
-      ],
-      'contactPoint': [
-        {
-          '@type': 'ContactPoint',
-          'email': 'contact.fwdpod@gmail.com',
-          'contactType': 'customer support',
-          'areaServed': 'Worldwide',
-          'availableLanguage': ['English']
-        }
-      ]
-    },
+    organizationJsonLd(),
     {
       '@type': 'WebSite',
       '@id': 'https://fwdpod.com/#website',
       'url': 'https://fwdpod.com/',
       'name': 'Fwdpod',
       'description': 'AI engineers and AI engineering pods from India',
-      'publisher': { '@id': 'https://fwdpod.com/#organization' },
+      'publisher': ORGANIZATION_REF,
       'inLanguage': 'en-US',
       'copyrightYear': '2026'
     },
@@ -92,14 +55,8 @@ const HOME_JSON_LD = {
       'url': 'https://fwdpod.com/',
       'name': PAGE_TITLE,
       'description': PAGE_DESCRIPTION,
-      'isPartOf': { '@id': 'https://fwdpod.com/#website' },
-      'about': { '@id': 'https://fwdpod.com/#organization' },
-      'breadcrumb': {
-        '@type': 'BreadcrumbList',
-        'itemListElement': [
-          { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://fwdpod.com/' }
-        ]
-      }
+      'isPartOf': WEBSITE_REF,
+      'about': ORGANIZATION_REF,
     }
   ]
 };

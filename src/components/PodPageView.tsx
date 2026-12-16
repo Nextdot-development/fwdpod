@@ -6,7 +6,7 @@
 import type { PodPage } from '../content/pod-page-sources';
 import SEO from './SEO';
 import ReviewNote from './marketing/ReviewNote';
-import SolutionBreadcrumb from './marketing/SolutionBreadcrumb';
+import SolutionBreadcrumb, { solutionTrail } from './marketing/SolutionBreadcrumb';
 import { h2Class, sectionClass } from './marketing/ui';
 import AnswerBlock from './seo/AnswerBlock';
 import Byline from './seo/Byline';
@@ -19,7 +19,7 @@ import TeamCard from './seo/TeamCard';
 export default function PodPageView({ page }: { page: PodPage }) {
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} />
+      <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} breadcrumb={solutionTrail(page.breadcrumb)} />
 
       <section aria-labelledby="pod-heading" className="pt-2 pb-12 md:pb-16 space-y-6">
         <SolutionBreadcrumb {...page.breadcrumb} />

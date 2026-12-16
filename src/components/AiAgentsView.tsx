@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Check } from 'lucide-react';
 import SEO from './SEO';
 import { relatedServices } from '../data/services';
+import { ORGANIZATION_REF } from '../utils/structuredData';
 
 const USE_CASES = [
   { title: 'Sales Agents', desc: 'Deploy autonomous sales agents that research prospects, personalize outreach, update CRM records, and qualify leads — without manual intervention at every step.' },
@@ -53,20 +54,12 @@ const JSON_LD = {
       url: 'https://fwdpod.com/services/ai-agents',
       name: 'AI Agent Development Services for Enterprises | fwdpod',
       description: 'Design and ship AI agents that act inside your systems — tool use, orchestration, guardrails and human-in-the-loop, built by a forward deployed pod.',
-      breadcrumb: {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fwdpod.com/' },
-          { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://fwdpod.com/services/ai-agents' },
-          { '@type': 'ListItem', position: 3, name: 'AI Agent Development Services', item: 'https://fwdpod.com/services/ai-agents' },
-        ],
-      },
     },
     {
       '@type': 'Service',
       name: 'AI Agent Development Services',
       description: 'Agentic AI Development: custom AI agent development services, multi-agent AI systems, and autonomous AI agents for enterprises — CrewAI experts, LangGraph developers, and MCP integration specialists.',
-      provider: { '@id': 'https://fwdpod.com/#organization' },
+      provider: ORGANIZATION_REF,
       serviceType: 'AI Agent Development',
       areaServed: 'Worldwide',
     },

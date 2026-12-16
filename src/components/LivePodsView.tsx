@@ -4,6 +4,7 @@ import { cardHover } from './marketing/ui';
 import { CASE_STUDIES } from '../content/case-studies';
 import ReleaseDefinitions from './ReleaseDefinitions';
 import AnswerBlock from './seo/AnswerBlock';
+import { WEBSITE_REF } from '../utils/structuredData';
 
 const CASE_STUDIES_ANSWER =
   'fwdpod case studies show the problem, the pod, the weeks to first live release and full production, and the measured result for each engagement. Where a client cannot be named, a reference call is available under NDA.';
@@ -22,14 +23,7 @@ const CASE_STUDIES_JSON_LD = {
       'url': 'https://fwdpod.com/case-studies',
       'name': PAGE_TITLE,
       'description': PAGE_DESCRIPTION,
-      'isPartOf': { '@id': 'https://fwdpod.com/#website' },
-      'breadcrumb': {
-        '@type': 'BreadcrumbList',
-        'itemListElement': [
-          { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://fwdpod.com/' },
-          { '@type': 'ListItem', 'position': 2, 'name': 'Case studies', 'item': 'https://fwdpod.com/case-studies' }
-        ]
-      }
+      'isPartOf': WEBSITE_REF,
     },
     {
       '@type': 'ItemList',

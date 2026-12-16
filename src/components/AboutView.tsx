@@ -31,6 +31,7 @@ import { eyebrow, card, h2Class, sectionClass } from './marketing/ui';
 import FaqCards from './marketing/FaqCards';
 import { CAPABILITY_CENTER_NAME, NEXTDOT_LINE, PARTNER_PROGRAMS } from '../content/company';
 import { PILOT_LENGTH } from '../content/business-facts';
+import { ORGANIZATION_REF, WEBSITE_REF } from '../utils/structuredData';
 
 const PAGE_PATH = '/about';
 const PAGE_URL = `${SITE_BASE_URL}${PAGE_PATH}`;
@@ -104,8 +105,8 @@ const JSON_LD = {
       'url': PAGE_URL,
       'name': PAGE_TITLE,
       'description': PAGE_DESCRIPTION,
-      'isPartOf': { '@id': `${SITE_BASE_URL}/#website` },
-      'about': { '@id': `${SITE_BASE_URL}/#organization` },
+      'isPartOf': WEBSITE_REF,
+      'about': ORGANIZATION_REF,
     },
     {
       '@type': 'FAQPage',

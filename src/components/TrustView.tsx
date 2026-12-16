@@ -26,7 +26,7 @@ export default function TrustView({ page }: { page: TrustPage }) {
 
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} />
+      <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} breadcrumb={{ links: [], name: 'Trust Center' }} />
 
       <section aria-labelledby="trust-heading" className="pt-2 pb-12 md:pb-16 space-y-6">
         <h1 id="trust-heading" className="max-w-3xl text-4xl md:text-5xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.08] text-balance">

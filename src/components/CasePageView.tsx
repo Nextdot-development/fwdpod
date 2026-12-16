@@ -15,12 +15,13 @@ import KeyFactsTable from './seo/KeyFactsTable';
 import Testimonial from './seo/Testimonial';
 
 export default function CasePageView({ page }: { page: CasePage }) {
+  const trail = { links: [{ label: 'Case studies', href: '/case-studies' }], name: page.h1 };
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={`${page.h1} | Fwdpod`} description={page.metaDescription} canonical={page.path} />
+      <SEO title={`${page.h1} | Fwdpod`} description={page.metaDescription} canonical={page.path} breadcrumb={trail} />
 
       <section aria-labelledby="case-heading" className="pt-2 pb-12 md:pb-16 space-y-6">
-        <Breadcrumb links={[{ label: 'Case studies', href: '/case-studies' }]} name={page.h1} />
+        <Breadcrumb {...trail} />
         <h1 id="case-heading" className="max-w-3xl text-4xl md:text-5xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.08] text-balance">
           {page.h1}
         </h1>

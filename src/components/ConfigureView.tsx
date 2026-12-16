@@ -4,6 +4,7 @@ import BookingForm from './marketing/BookingForm';
 import { Link } from 'react-router-dom';
 import { trackBookingRequest } from '../utils/analytics';
 import { SHORTLIST_TIME } from '../content/business-facts';
+import { WEBSITE_REF } from '../utils/structuredData';
 
 // ── Page metadata ────────────────────────────────────────────────────────────
 const PAGE_TITLE = 'Book a 30-Minute Call: AI Engineers and AI Pods | Fwdpod';
@@ -16,14 +17,7 @@ const CONFIGURE_JSON_LD = {
   'url': 'https://fwdpod.com/configure',
   'name': PAGE_TITLE,
   'description': PAGE_DESCRIPTION,
-  'isPartOf': { '@id': 'https://fwdpod.com/#website' },
-  'breadcrumb': {
-    '@type': 'BreadcrumbList',
-    'itemListElement': [
-      { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://fwdpod.com/' },
-      { '@type': 'ListItem', 'position': 2, 'name': 'Book a 30-minute call', 'item': 'https://fwdpod.com/configure' }
-    ]
-  }
+  'isPartOf': WEBSITE_REF,
 };
 
 interface ConfigureViewProps {

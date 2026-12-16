@@ -4,7 +4,7 @@ import SEO from './SEO';
 import NotFoundView from './NotFoundView';
 import BlogCard from './blog/BlogCard';
 import CategoryFilterBar from './blog/CategoryFilterBar';
-import { buildCategorySchema } from './blog/blogSchema';
+import { buildCategorySchema, categoryTrail } from './blog/blogSchema';
 import { CATEGORY_PAGE_SIZE, categoryPath, getCategory } from '../data/blogCategories';
 import {
   getAllPosts,
@@ -50,6 +50,7 @@ export default function CategoryView() {
         title={`${category.seoTitle}${pageSuffix}`}
         description={category.metaDescription}
         jsonLd={buildCategorySchema(category, visible, page)}
+        breadcrumb={categoryTrail(category)}
       />
 
       <nav aria-label="Breadcrumb" className="text-[10px] font-mono text-zinc-400">

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import SEO from './SEO';
-import SolutionBreadcrumb from './marketing/SolutionBreadcrumb';
+import SolutionBreadcrumb, { solutionTrail } from './marketing/SolutionBreadcrumb';
 import { BOOKING_PATH, card, h2Class, primaryButton, sectionClass } from './marketing/ui';
 import { CASE_STUDIES } from '../content/case-studies';
 import { SOLUTION_PAGES_INDEXABLE, type SolutionPageContent } from '../content/solution-pages';
@@ -19,6 +19,7 @@ export default function SolutionPageView({ page }: { page: SolutionPageContent }
       <SEO
         title={`${page.name}: AI Engineering | Fwdpod`}
         description={page.seoDescription}
+        breadcrumb={solutionTrail(page)}
         noindex={!SOLUTION_PAGES_INDEXABLE}
       />
 

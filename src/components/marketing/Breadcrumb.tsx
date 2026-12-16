@@ -1,8 +1,9 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
+import type { Trail } from '../../utils/structuredData';
 
-/** The links above this page, then this page's own name, above the H1. */
-export default function Breadcrumb({ links, name }: { links: { label: string; href: string }[]; name: string }) {
+/** The links above this page, then this page's own name, above the H1. Pass the same trail to <SEO breadcrumb>. */
+export default function Breadcrumb({ links, name }: Trail) {
   return (
     <nav aria-label="Breadcrumb" className="text-xs font-mono uppercase tracking-widest">
       {links.map(link => (

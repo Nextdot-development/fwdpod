@@ -3,6 +3,7 @@ import SEO from './SEO';
 import { card, sectionClass, SectionHeading } from './marketing/ui';
 import { ENGAGEMENT_STEPS } from '../content/engagement-steps';
 import { REPLACEMENT_WINDOW, TIME_TO_START } from '../content/business-facts';
+import { ORGANIZATION_REF, WEBSITE_REF } from '../utils/structuredData';
 
 // ── Page metadata ────────────────────────────────────────────────────────────
 const PAGE_TITLE = 'How We Work: AI Engineering Pods and Specialists | Fwdpod';
@@ -16,15 +17,8 @@ const HOW_WE_WORK_JSON_LD = {
   'url': 'https://fwdpod.com/how-we-work',
   'name': PAGE_TITLE,
   'description': PAGE_DESCRIPTION,
-  'isPartOf': { '@id': 'https://fwdpod.com/#website' },
-  'about': { '@id': 'https://fwdpod.com/#organization' },
-  'breadcrumb': {
-    '@type': 'BreadcrumbList',
-    'itemListElement': [
-      { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://fwdpod.com/' },
-      { '@type': 'ListItem', 'position': 2, 'name': 'How we work', 'item': 'https://fwdpod.com/how-we-work' }
-    ]
-  }
+  'isPartOf': WEBSITE_REF,
+  'about': ORGANIZATION_REF,
 };
 
 // ── Page content ─────────────────────────────────────────────────────────────

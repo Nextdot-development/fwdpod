@@ -12,6 +12,7 @@ import { card, eyebrow, h2Class, sectionClass } from './marketing/ui';
 import FaqCards from './marketing/FaqCards';
 import { STARTING_POINTS } from '../content/starting-points';
 import { PILOT_LENGTH, REPLACEMENT_WINDOW, SHORTLIST_TIME, TIME_TO_START } from '../content/business-facts';
+import { WEBSITE_REF } from '../utils/structuredData';
 
 const PAGE_PATH = '/how-to-engage';
 const PAGE_URL = `${SITE_BASE_URL}${PAGE_PATH}`;
@@ -104,7 +105,7 @@ const JSON_LD = {
       'url': PAGE_URL,
       'name': PAGE_TITLE,
       'description': PAGE_DESCRIPTION,
-      'isPartOf': { '@id': `${SITE_BASE_URL}/#website` },
+      'isPartOf': WEBSITE_REF,
     },
     {
       '@type': 'FAQPage',

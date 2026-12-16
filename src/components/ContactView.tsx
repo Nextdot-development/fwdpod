@@ -5,6 +5,7 @@ import ContactForm from './marketing/ContactForm';
 import { card, cardHover, sectionClass, SectionHeading } from './marketing/ui';
 import { CONTACT_EMAIL } from '../utils/formEmail';
 import { trackContactFormSubmit } from '../utils/analytics';
+import { ORGANIZATION_REF, WEBSITE_REF } from '../utils/structuredData';
 
 // ── Page metadata ────────────────────────────────────────────────────────────
 const PAGE_TITLE = 'Contact Fwdpod | Business Enquiries and Questions';
@@ -19,22 +20,8 @@ const CONTACT_JSON_LD = {
       'url': 'https://fwdpod.com/contact',
       'name': PAGE_TITLE,
       'description': PAGE_DESCRIPTION,
-      'isPartOf': { '@id': 'https://fwdpod.com/#website' },
-      'about': { '@id': 'https://fwdpod.com/#organization' },
-      'breadcrumb': {
-        '@type': 'BreadcrumbList',
-        'itemListElement': [
-          { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://fwdpod.com/' },
-          { '@type': 'ListItem', 'position': 2, 'name': 'Contact', 'item': 'https://fwdpod.com/contact' }
-        ]
-      }
-    },
-    {
-      '@type': 'ContactPoint',
-      'contactType': 'sales',
-      'email': CONTACT_EMAIL,
-      'areaServed': 'Worldwide',
-      'availableLanguage': ['English']
+      'isPartOf': WEBSITE_REF,
+      'about': ORGANIZATION_REF,
     }
   ]
 };

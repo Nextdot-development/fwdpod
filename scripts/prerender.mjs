@@ -81,6 +81,15 @@ function assertNoExternalLinks(routePath, appHtml) {
   }
 }
 
+// Every indexable page but Home has exactly one BreadcrumbList. A page that shows
+// no breadcrumb gets its name from PAGE_NAMES in src/utils/structuredData.ts.
+function assertBreadcrumb(route, { head, appHtml }) {
+  if (route.indexable === false) return;
+  const found = (head + appHtml).split('"@type":"BreadcrumbList"').length - 1;
+  const expected = route.path === '/' ? 0 : 1;
+  if (found !== expected) throw new Error(`Route ${route.path} has ${found} BreadcrumbList blocks, expected ${expected}`);
+}
+
 function xmlEscape(value) {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -112,6 +121,7 @@ for (const route of routes) {
   if (result.notFound) throw new Error(`Route ${route.path} rendered the not-found page`);
   assertIndexable(route.path, result.head, route.indexable !== false, route.lastmod);
   assertNoExternalLinks(route.path, result.appHtml);
+  assertBreadcrumb(route, result);
   writePage(outputFileFor(route.path), result);
 }
 

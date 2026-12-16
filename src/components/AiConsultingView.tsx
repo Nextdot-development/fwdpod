@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Check } from 'lucide-react';
 import SEO from './SEO';
 import { relatedServices } from '../data/services';
+import { ORGANIZATION_REF } from '../utils/structuredData';
 
 const USE_CASES = [
   { title: 'Fractional Chief AI Officer', desc: 'Access senior AI leadership on a fractional basis — a Virtual Chief AI Officer who sets your AI strategy, owns vendor relationships, and guides your team without full-time executive overhead.' },
@@ -53,20 +54,12 @@ const JSON_LD = {
       url: 'https://fwdpod.com/services/ai-consulting',
       name: 'AI Consulting Services for Enterprise Leaders | fwdpod',
       description: 'AI strategy that ends in shipped software — use-case selection, architecture, build-vs-buy and a delivery roadmap from the engineers who build it.',
-      breadcrumb: {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fwdpod.com/' },
-          { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://fwdpod.com/services/ai-consulting' },
-          { '@type': 'ListItem', position: 3, name: 'AI Consulting Services', item: 'https://fwdpod.com/services/ai-consulting' },
-        ],
-      },
     },
     {
       '@type': 'Service',
       name: 'AI Consulting Services',
       description: 'Fractional AI Team and AI Strategy Consulting: Fractional Chief AI Officer advisory, Virtual Chief AI Officer services, AI Capability Center design, and AI Leadership as a Service.',
-      provider: { '@id': 'https://fwdpod.com/#organization' },
+      provider: ORGANIZATION_REF,
       serviceType: 'AI Strategy Consulting',
       areaServed: 'Worldwide',
     },

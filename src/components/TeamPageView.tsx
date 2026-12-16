@@ -27,12 +27,13 @@ function Section({ id, heading, children }: { id: string; heading: string; child
 
 export default function TeamPageView({ page }: { page: TeamPage }) {
   const { fullName, certifications, cases, publicWork, linkedin, github } = page;
+  const trail = { links: [{ label: 'About', href: '/about#team' }], name: fullName };
   return (
     <div className="bg-white animate-page-enter">
-      <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} />
+      <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} breadcrumb={trail} />
 
       <section aria-labelledby="person-heading" className="pt-2 pb-12 md:pb-16 space-y-6">
-        <Breadcrumb links={[{ label: 'About', href: '/about#team' }]} name={fullName} />
+        <Breadcrumb {...trail} />
         <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6">
           <PersonPhoto photo={page.photo} name={fullName} large />
           <div className="space-y-3">

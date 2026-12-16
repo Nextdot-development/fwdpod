@@ -471,3 +471,67 @@ test('the "[[" check finds placeholders in text, skips code, and allows only the
   assert.deepEqual(findPlaceholders(posts('inter-annotator-agreement')), []);
   assert.equal(findPlaceholders(posts('another-article')).length, 1);
 });
+
+// ── Structured data ─────────────────────────────────────────────────────────
+const ldPages = () => {
+  const dir = path.join(dist, '_pages');
+  return fs.readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.html')).map(f => {
+    const route = `/${f.replaceAll('\\', '/').replace(/\.html$/, '')}`;
+    const html = fs.readFileSync(path.join(dir, f), 'utf8');
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(m => JSON.parse(m[1]));
+    return { route: route === '/index' ? '/' : route, html, blocks };
+  });
+};
+/** Every object in the JSON-LD, nested ones included. */
+const nodes = (value: unknown): Record<string, unknown>[] =>
+  Array.isArray(value) ? value.flatMap(nodes)
+    : value && typeof value === 'object' ? [value as Record<string, unknown>, ...Object.values(value).flatMap(nodes)] : [];
+
+test('JSON-LD: one Organization, on the home page; no other block describes fwdpod; no email', () => {
+  const orgs: string[] = [];
+  for (const { route, blocks } of ldPages()) {
+    for (const node of nodes(blocks)) {
+      if (node['@type'] === 'Organization' && node.name !== 'Nextdot') orgs.push(`${route} ${node['@id']}`);
+      assert.ok(!('email' in node) && !('contactPoint' in node), `${route}: contact details in JSON-LD`);
+      if (node['@type'] === 'Person') assert.doesNotMatch(String(node.name), /fwdpod/i, `${route}: fwdpod as a Person`);
+      for (const key of ['publisher', 'author', 'provider', 'about']) {
+        const ref = node[key] as Record<string, unknown> | undefined;
+        if (ref && ref['@type'] !== 'Person') assert.deepEqual(ref, { '@id': 'https://fwdpod.com/#organization' }, `${route} ${key}`);
+      }
+    }
+    assert.doesNotMatch(JSON.stringify(blocks), /@gmail/, route);
+  }
+  assert.deepEqual(orgs, ['/ https://fwdpod.com/#organization']);
+});
+
+test('JSON-LD: every page but Home has one BreadcrumbList, the same as the visible one, with no dead link', () => {
+  const pages = ldPages();
+  const built = new Set(pages.map(p => p.route));
+  let compared = 0;
+  for (const { route, html, blocks } of pages) {
+    const lists = nodes(blocks).filter(n => n['@type'] === 'BreadcrumbList');
+    if (route === '/' || route === '/404') {
+      assert.equal(lists.length, 0, route);
+      continue;
+    }
+    assert.equal(lists.length, 1, route);
+    const items = (lists[0].itemListElement as { position: number; name: string; item: string }[]);
+    assert.deepEqual(items.map(i => i.position), items.map((_, i) => i + 1));
+    assert.deepEqual([items[0].name, items[0].item], ['Home', 'https://fwdpod.com/']);
+    assert.equal(items.at(-1)!.item, `https://fwdpod.com${route}`);
+    for (const { item } of items) assert.ok(built.has(new URL(item).pathname), `${route}: ${item} is not a page`);
+
+    const nav = html.match(/<nav aria-label="Breadcrumb"[^>]*>(.*?)<\/nav>/s)?.[1];
+    if (!nav) {
+      assert.equal(items.length, 2, route);
+      continue;
+    }
+    compared++;
+    const decode = (s: string) => s.replace(/<[^>]+>/g, '').replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').trim();
+    const shown = [...nav.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gs)].map(m => [decode(m[2]), `https://fwdpod.com${m[1]}`]);
+    shown.push([decode(nav.match(/aria-current="page"[^>]*>(.*?)<\/(?:span|li)>/s)![1]), `https://fwdpod.com${route}`]);
+    if (shown[0][0] !== 'Home') shown.unshift(['Home', 'https://fwdpod.com/']);
+    assert.deepEqual(items.map(i => [i.name, i.item]), shown, route);
+  }
+  assert.ok(compared > 20, 'solution, category and article pages show one');
+});
