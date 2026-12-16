@@ -49,11 +49,14 @@ test('a published page shows only published cards, and no unpublished record', (
 test('dev server with the switch: Voice AI in the set order with its exact copy; every pod page renders', async () => {
   await withDevRender('1', render => {
     const html = render('/solutions/voice-ai');
-    const order = ['<h1', 'data-component="answer-block"', 'data-component="byline"', 'data-component="key-facts"',
+    const order = ['aria-label="Breadcrumb"', '<h1', 'data-component="answer-block"', 'data-component="byline"', 'data-component="key-facts"',
       'id="start-here-heading"', 'id="builds-heading"', 'id="team-heading"', 'id="measured-heading"',
       'data-component="case-study-card"', 'team card (pod lead)', 'FAQ block', 'aria-label="Next step"'];
     const at = order.map(marker => html.indexOf(marker));
     at.forEach((pos, i) => assert.ok(pos > (at[i - 1] ?? -1), `${order[i]} is missing or out of order`));
+    const trail = (page: string) => page.slice(page.indexOf('<nav aria-label="Breadcrumb"'), page.indexOf('</nav>', page.indexOf('<nav aria-label="Breadcrumb"')));
+    assert.deepEqual([...trail(html).matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['/our-solutions', '/solutions/ai-agents']);
+    assert.equal(trail(html).replace(/<[^>]+>/g, ''), 'Solutions / Agents and applications / Voice AI');
     const text = html.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, '');
     for (const copy of [voice.h1, voice.answer, ...voice.keyFacts.map(k => k.fact + k.value), ...voice.sections.flatMap(s => [s.heading, s.answer ?? '', ...(s.bullets ?? [])])]) {
       assert.ok(text.includes(copy), `missing: ${copy}`);

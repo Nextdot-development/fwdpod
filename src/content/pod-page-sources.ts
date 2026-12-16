@@ -13,10 +13,11 @@
  * (src/config/pod-pages.ts), so hidden copy is absent from the public
  * JavaScript as well as the HTML.
  */
+import type { BreadcrumbTrail } from '../components/marketing/SolutionBreadcrumb';
 import type { BylineProps } from '../components/seo/Byline';
 import type { FaqItem } from '../components/seo/FaqBlock';
 import type { KeyFact } from '../components/seo/KeyFactsTable';
-import { CASES, type CaseId, type CaseRecord } from './cases';
+import { CASES, publicCase, type CaseId, type CaseRecord } from './cases';
 import { DEVS, type DevId, type DevRecord } from './devs';
 import { hasGap } from './home-gated-sections';
 import { POD_PAGES } from './pod-table';
@@ -36,6 +37,8 @@ export interface PodPageSource {
   published: boolean;
   /** Page title and description. Left out: those of the page it replaces. */
   meta?: { title: string; description: string };
+  /** Left out: that of the page it replaces. */
+  breadcrumb?: BreadcrumbTrail;
   h1: string;
   answer: string;
   byline: Required<Pick<BylineProps, 'author' | 'published' | 'updated'>>;
@@ -50,8 +53,9 @@ export interface PodPageSource {
 }
 
 /** What the page receives: records in place of ids. */
-export interface PodPage extends Omit<PodPageSource, 'meta' | 'caseId' | 'podLead'> {
+export interface PodPage extends Omit<PodPageSource, 'meta' | 'breadcrumb' | 'caseId' | 'podLead'> {
   meta: { title: string; description: string };
+  breadcrumb: BreadcrumbTrail;
   caseStudy: CaseRecord | null;
   lead: DevRecord | null;
 }
@@ -136,7 +140,10 @@ export const POD_PAGE_SOURCES: PodPageSource[] = [
   emptyPodPage(POD_PAGES.complianceAi),
   emptyPodPage(POD_PAGES.llmops),
   // New address: 404 in production until published
-  emptyPodPage('/solutions/custom', { meta: { title: '[[page title]]', description: '[[page description]]' } }),
+  emptyPodPage('/solutions/custom', {
+    meta: { title: '[[page title]]', description: '[[page description]]' },
+    breadcrumb: { name: 'Custom' },
+  }),
 ];
 
 /**
@@ -149,10 +156,11 @@ export function resolvePodPages(
   records: { devs: DevRecord[]; cases: CaseRecord[] } = { devs: DEVS, cases: CASES }
 ): PodPage[] {
   return sources.filter(s => showUnpublished || s.published).map(source => {
-    const { meta: ownMeta, caseId, podLead, ...copy } = source;
+    const { meta: ownMeta, breadcrumb: ownBreadcrumb, caseId, podLead, ...copy } = source;
     const current = SOLUTION_BRIEFS.find(b => b.path === source.path);
     const meta = ownMeta ?? (current && { title: current.title, description: current.description });
-    if (!meta) throw new Error(`Pod page ${source.path} has no page title and description`);
+    const breadcrumb = ownBreadcrumb ?? (current && { parent: current.parent, name: current.name });
+    if (!meta || !breadcrumb) throw new Error(`Pod page ${source.path} has no page title, description or breadcrumb`);
     if (!showUnpublished && hasGap({ copy, meta })) {
       throw new Error(`Pod page ${source.path} is published but still has [[...]]`);
     }
@@ -163,7 +171,8 @@ export function resolvePodPages(
     return {
       ...copy,
       meta,
-      caseStudy: caseStudy && (showUnpublished || caseStudy.published) ? caseStudy : null,
+      breadcrumb,
+      caseStudy: caseStudy && (showUnpublished || caseStudy.published) ? publicCase(caseStudy) : null,
       lead: lead && (showUnpublished || (lead.published && lead.consentOnFile)) ? lead : null,
     };
   });

@@ -4,6 +4,7 @@ import { PLACEHOLDER_PAGES } from '../data/navigation';
 import { SITE_REDIRECTS, type SiteRedirect } from '../data/redirects';
 import { SOLUTION_PAGE_CONTENT, SOLUTION_PAGES_INDEXABLE } from '../content/solution-pages';
 import { SOLUTION_BRIEFS } from '../content/solution-briefs';
+import { PUBLISHED_CASE_PAGES } from '../config/case-pages';
 import { NEW_POD_PAGES } from '../config/pod-pages';
 import { STAGING_PAGES_ENABLED } from '../config/staging';
 
@@ -99,6 +100,8 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
     // Solution pages rebuilt from their own briefs: indexed, dated
     ...SOLUTION_BRIEFS.filter(page => !NEW_POD_PAGES.some(pod => pod.path === page.path))
       .map(page => ({ path: page.path, lastmod: page.lastmod })),
+    // Case study pages, one per published CASE record
+    ...PUBLISHED_CASE_PAGES.map(page => ({ path: page.path, lastmod: page.byline.updated })),
     // New pod pages, once published
     ...NEW_POD_PAGES.map(page => ({ path: page.path, lastmod: page.byline.updated })),
     // The remaining solution pages: noindex until SOLUTION_PAGES_INDEXABLE is set

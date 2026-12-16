@@ -5,6 +5,7 @@ import path from 'path';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
 import { canShowUnpublished } from './src/config/unpublished';
 import { resolveHomeSections } from './src/content/home-gated-sections';
+import { resolveCasePages } from './src/content/case-page-sources';
 import { resolvePodPages } from './src/content/pod-page-sources';
 
 const copyDotfiles = {
@@ -89,6 +90,7 @@ export default defineConfig(({ command, isSsrBuild, mode }) => {
       // Only what may be shown, so hidden copy never reaches the public JavaScript
       __HOME_GATED__: JSON.stringify(resolveHomeSections(showUnpublished)),
       __POD_PAGES__: JSON.stringify(resolvePodPages(showUnpublished)),
+      __CASE_PAGES__: JSON.stringify(resolveCasePages(showUnpublished)),
     },
     plugins: [react(), tailwindcss(), copyDotfiles, adminDevFallback, formApiDev],
     resolve: {

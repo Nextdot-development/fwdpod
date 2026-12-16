@@ -39,6 +39,8 @@ import SolutionBriefView from './components/SolutionBriefView';
 import { SOLUTION_BRIEFS } from './content/solution-briefs';
 import PodPageView from './components/PodPageView';
 import { NEW_POD_PAGES } from './config/pod-pages';
+import CasePageView from './components/CasePageView';
+import { PUBLISHED_CASE_PAGES } from './config/case-pages';
 import AboutView from './components/AboutView';
 import { SOLUTION_PAGE_CONTENT } from './content/solution-pages';
 import { TIME_TO_START } from './content/business-facts';
@@ -379,6 +381,10 @@ export default function App() {
             }
           />
           <Route path="/case-studies" element={<LivePodsView />} />
+          {/* One page per published CASE record (src/content/case-page-sources.ts) */}
+          {PUBLISHED_CASE_PAGES.map(page => (
+            <Route key={page.path} path={page.path} element={<CasePageView page={page} />} />
+          ))}
           {/* Old URL: the server 301s it; this catches in-app links to it */}
           <Route path="/live-pods" element={<Navigate to="/case-studies" replace />} />
           <Route path="/catalogue" element={<CatalogueRedirect />} />

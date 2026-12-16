@@ -13,7 +13,7 @@
  */
 import type { FaqItem } from '../components/seo/FaqBlock';
 import type { ProofItem } from '../components/seo/ProofBar';
-import { CASES, type CaseId, type CaseRecord } from './cases';
+import { CASES, publicCase, type CaseId, type CaseRecord } from './cases';
 import { DEVS, type DevId, type DevRecord } from './devs';
 
 interface Hero { published: boolean; heading: string; answer: string; subline: string; proof: ProofItem[] }
@@ -120,7 +120,7 @@ export function resolveHomeSections(
 
   const { hero, people, results, start, faq } = source;
   const team = pick(people.devIds, records.devs, d => d.published && d.consentOnFile);
-  const cases = pick(results.caseIds, records.cases, c => c.published);
+  const cases = pick(results.caseIds, records.cases, c => c.published).map(publicCase);
   // A question still missing a fact is left out of a published FAQ, as FaqBlock does
   const items = showUnpublished ? faq.items : faq.items.filter(item => !hasGap(item));
 

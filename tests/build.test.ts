@@ -398,3 +398,14 @@ test('a build ignores SHOW_UNPUBLISHED=1: the current solution pages stay, no ne
     assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
   }
 });
+
+test('a build has no /case-studies/* pages while every CASE record is unpublished', () => {
+  assert.ok(fs.existsSync(path.join(dist, '_pages', 'case-studies.html')));
+  assert.ok(!fs.existsSync(path.join(dist, '_pages', 'case-studies')));
+  assert.ok(!fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/case-studies/'));
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  for (const text of ['need solved?', 'What did fwdpod build?', 'What made it hard?', 'Named with permission', '/case-studies/case-0', '[[author]]', '[[stack]]']) {
+    assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+  }
+});

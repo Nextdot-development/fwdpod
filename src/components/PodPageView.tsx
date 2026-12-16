@@ -1,11 +1,12 @@
 /**
- * The pod page template. Order: H1, answer block, byline, key facts, question
+ * The pod page template. Order: breadcrumb, H1, answer block, byline, key facts, question
  * sections, case study card, team card (pod lead), FAQ, call to action.
  * Copy lives in src/content/pod-page-sources.ts.
  */
-import { SHOW_UNPUBLISHED } from '../config/unpublished';
 import type { PodPage } from '../content/pod-page-sources';
 import SEO from './SEO';
+import ReviewNote from './marketing/ReviewNote';
+import SolutionBreadcrumb from './marketing/SolutionBreadcrumb';
 import { h2Class, sectionClass } from './marketing/ui';
 import AnswerBlock from './seo/AnswerBlock';
 import Byline from './seo/Byline';
@@ -15,22 +16,13 @@ import FaqBlock from './seo/FaqBlock';
 import KeyFactsTable from './seo/KeyFactsTable';
 import TeamCard from './seo/TeamCard';
 
-/** Marks an empty slot during a local review; never rendered by a build. */
-function ReviewNote({ slot }: { slot: string }) {
-  if (!SHOW_UNPUBLISHED) return null;
-  return (
-    <p className="my-6 border border-dashed border-zinc-300 rounded-2xl p-4 text-xs text-[#555555]">
-      Review note: the {slot} goes here. Nothing is set yet.
-    </p>
-  );
-}
-
 export default function PodPageView({ page }: { page: PodPage }) {
   return (
     <div className="bg-white animate-page-enter">
       <SEO title={page.meta.title} description={page.meta.description} canonical={page.path} />
 
       <section aria-labelledby="pod-heading" className="pt-2 pb-12 md:pb-16 space-y-6">
+        <SolutionBreadcrumb {...page.breadcrumb} />
         <h1 id="pod-heading" className="max-w-3xl text-4xl md:text-5xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.08] text-balance">
           {page.h1}
         </h1>

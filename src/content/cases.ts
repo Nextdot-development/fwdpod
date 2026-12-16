@@ -17,7 +17,7 @@ export interface CaseRecord {
   title: string;
   /** URL segment for the case's own page. */
   slug: string;
-  /** One or two sentences. */
+  /** 40-60 words: the answer block of the case's page. */
   summary: string;
   /** The client's name. Shown only when namedWithPermission is true. */
   client: string;
@@ -75,6 +75,30 @@ export function emptyCase(id: CaseId, known: Partial<CaseRecord> = {}): CaseReco
     ...known,
     published: known.published ?? false,
   };
+}
+
+/**
+ * How a client is written on the site: the name only with permission,
+ * otherwise by industry, e.g. "a healthcare company".
+ */
+export function clientLabel(record: CaseRecord): string {
+  if (record.namedWithPermission) return record.client;
+  // "Healthcare" -> "healthcare"; "SaaS" and "AI" keep their capitals
+  const industry = record.industry.replace(/^[A-Z](?=[a-z\W]+$)/, letter => letter.toLowerCase());
+  return `${/^[aeiou]/i.test(industry) ? 'an' : 'a'} ${industry} company`;
+}
+
+/**
+ * A record as the site may receive it: without the client's name unless they
+ * agreed to it. Throws when a published record gives the name away elsewhere.
+ */
+export function publicCase(record: CaseRecord): CaseRecord {
+  if (record.namedWithPermission) return record;
+  const { client, ...rest } = record;
+  if (record.published && !client.includes('[[') && JSON.stringify(rest).toLowerCase().includes(client.toLowerCase())) {
+    throw new Error(`${record.id} names the client in its text, but namedWithPermission is false`);
+  }
+  return { ...record, client: clientLabel(record) };
 }
 
 export const CASES: CaseRecord[] = [

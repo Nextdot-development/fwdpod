@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import SEO from './SEO';
+import SolutionBreadcrumb from './marketing/SolutionBreadcrumb';
 import { BOOKING_PATH, card, h2Class, primaryButton, sectionClass } from './marketing/ui';
 import { CASE_STUDIES } from '../content/case-studies';
 import { SOLUTION_PAGES_INDEXABLE, type SolutionPageContent } from '../content/solution-pages';
@@ -23,17 +24,7 @@ export default function SolutionPageView({ page }: { page: SolutionPageContent }
 
       {/* 1. Headline and one-line promise */}
       <section className="pt-2 pb-8 space-y-5 max-w-3xl" aria-labelledby="solution-heading">
-        <nav aria-label="Breadcrumb" className="text-xs font-mono uppercase tracking-widest">
-          <Link to="/our-solutions" className="text-[#555555] hover:text-[#0066FF]">Solutions</Link>
-          {page.parent && (
-            <>
-              <span className="text-[#555555]"> / </span>
-              <Link to={page.parent.href} className="text-[#555555] hover:text-[#0066FF]">{page.parent.label}</Link>
-            </>
-          )}
-          <span className="text-[#555555]"> / </span>
-          <span className="text-[#0066FF]" aria-current="page">{page.name}</span>
-        </nav>
+        <SolutionBreadcrumb parent={page.parent} name={page.name} />
         <h1 id="solution-heading" className="text-4xl md:text-5xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.08] text-balance">
           {page.headline}
         </h1>
