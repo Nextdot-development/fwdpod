@@ -22,6 +22,8 @@ import { ABOUT_PAGE_SOURCE } from '../src/content/about-page-source';
 import { HOME_GATED_SECTIONS } from '../src/content/home-gated-sections';
 import { POD_PAGE_SOURCES } from '../src/content/pod-page-sources';
 import { TRUST_PAGE_SOURCE } from '../src/content/trust-page-source';
+import { CASES } from '../src/content/cases';
+import { DEVS } from '../src/content/devs';
 import { DROPPED_PATHS, SITE_REDIRECTS } from '../src/data/redirects';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -436,6 +438,16 @@ test('a build ignores SHOW_UNPUBLISHED=1: the current /about stays, none of the 
     center.heading, center.answer, 'Retention, last 12 months', 'a client-style interview', partners.heading, ...partners.items.map(i => i.label)];
   for (const text of copy) {
     assert.ok(!html.includes(text), `in the HTML: ${text}`);
+    assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
+  }
+});
+
+test('a build has no /team/* pages while every DEV record is unpublished, and no DEV or CASE record in the JavaScript', () => {
+  assert.ok(!fs.existsSync(path.join(dist, '_pages', 'team')) && !fs.existsSync(path.join(dist, '_pages', 'team.html')));
+  assert.ok(!fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/team'));
+  const assets = path.join(dist, 'assets');
+  const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
+  for (const text of [...DEVS.map(d => d.id), ...CASES.map(c => c.id), 'Ayush', '/team/dev-0', '[[years in']) {
     assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
   }
 });

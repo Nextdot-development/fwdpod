@@ -8,6 +8,7 @@ import { resolveAboutPage } from './src/content/about-page-source';
 import { resolveHomeSections } from './src/content/home-gated-sections';
 import { resolveCasePages } from './src/content/case-page-sources';
 import { resolvePodPages } from './src/content/pod-page-sources';
+import { resolveTeamPages } from './src/content/team-page-sources';
 import { resolveTrustPage } from './src/content/trust-page-source';
 
 const copyDotfiles = {
@@ -94,6 +95,7 @@ export default defineConfig(({ command, isSsrBuild, mode }) => {
       __POD_PAGES__: JSON.stringify(resolvePodPages(showUnpublished)),
       __CASE_PAGES__: JSON.stringify(resolveCasePages(showUnpublished)),
       __ABOUT_PAGE__: JSON.stringify(resolveAboutPage(showUnpublished)),
+      __TEAM_PAGES__: JSON.stringify(resolveTeamPages(showUnpublished)),
       __TRUST_PAGE__: JSON.stringify(resolveTrustPage(showUnpublished)),
     },
     plugins: [react(), tailwindcss(), copyDotfiles, adminDevFallback, formApiDev],

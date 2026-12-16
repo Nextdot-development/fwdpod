@@ -21,8 +21,19 @@ const readyDev = emptyDev('DEV-01', {
   overlapHours: '4 hours with US Eastern',
   availableFor: ['Full-time pod'],
   linkedin: 'https://www.linkedin.com/in/test',
+  updated: '2026-12-01',
   consentOnFile: true,
   published: true,
+});
+
+test('the build fails on a published DEV record with an unusable slug, or two records with one slug', () => {
+  const check = (...devs: typeof DEVS) => () => assertRecordsPublishable({ cases: [], testimonials: [], devs });
+  for (const slug of ['Test-Engineer', 'test engineer', 'test_engineer', '-test', 'test--engineer', 'team/test', '']) {
+    assert.throws(check({ ...readyDev, slug }), /lowercase words joined by hyphens/, slug);
+  }
+  assert.throws(check(readyDev, { ...readyDev, id: 'DEV-02' }), /DEV-01 and DEV-02 share the slug "test-engineer"/);
+  assert.throws(check(readyDev, emptyDev('DEV-02', { slug: 'test-engineer' })), /share the slug/);
+  assert.doesNotThrow(check(readyDev, { ...readyDev, id: 'DEV-02', slug: 'ann-2' }, emptyDev('DEV-03'), emptyDev('DEV-04')));
 });
 
 test('the build fails if a DEV record is published while consent is not on file', () => {

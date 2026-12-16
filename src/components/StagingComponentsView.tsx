@@ -19,8 +19,7 @@ import Testimonial from './seo/Testimonial';
 import TeamCard from './seo/TeamCard';
 import CallToAction from './seo/CallToAction';
 import SourcesList from './seo/SourcesList';
-import { emptyCase } from '../content/cases';
-import { emptyDev } from '../content/devs';
+import { emptyCase, emptyDev } from '../content/record-templates';
 import type { TestimonialRecord } from '../content/testimonials';
 
 // Sample records for this page only: not in CASES, TESTIMONIALS or DEVS
@@ -187,7 +186,7 @@ export default function StagingComponentsView() {
         <Testimonial record={UNAPPROVED_TESTIMONIAL} />
       </Demo>
 
-      <Demo n={9} name="Team card" note="Links to /team/sample-engineer (team pages are not built yet).">
+      <Demo n={9} name="Team card" note="Links to /team/sample-engineer (a sample record, so it has no page).">
         <div className="max-w-md">
           <TeamCard record={SAMPLE_DEV} />
         </div>

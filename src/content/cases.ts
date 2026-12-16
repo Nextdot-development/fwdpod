@@ -6,9 +6,15 @@
  * Every record is unpublished (published: false) until someone sets it to
  * true. A missing fact is written like [[...]]; the build fails if a published
  * record still has one (src/content/record-checks.ts).
+ *
+ * Don't import this file from a component: the whole list, client names
+ * included, would end up in the public JavaScript. Use record-templates.ts.
  */
 import type { DevId } from './devs';
+import { emptyCase } from './record-templates';
 import type { TestimonialId } from './testimonials';
+
+export { emptyCase };
 
 export type CaseId = `CASE-${string}`;
 
@@ -45,36 +51,6 @@ export interface CaseRecord {
   /** The client's TESTIMONIAL record, if there is one. */
   testimonial: TestimonialId | null;
   published: boolean;
-}
-
-/**
- * A case with every fact still missing: text fields hold [[field]], numbers
- * are null, lists are empty, and it is unpublished. Pass what is known.
- */
-export function emptyCase(id: CaseId, known: Partial<CaseRecord> = {}): CaseRecord {
-  return {
-    id,
-    title: '[[title]]',
-    slug: '[[slug]]',
-    summary: '[[summary]]',
-    client: '[[client]]',
-    namedWithPermission: false,
-    industry: '[[industry]]',
-    size: '[[size]]',
-    pod: '[[pod]]',
-    podLead: null,
-    stack: [],
-    weeksToFirstLiveRelease: null,
-    weeksToFullProduction: null,
-    primaryResult: '[[primary result]]',
-    dateDelivered: '[[date delivered]]',
-    problem: '[[problem]]',
-    whatWeBuilt: '[[what we built]]',
-    whatMadeItHard: '[[what made it hard]]',
-    testimonial: null,
-    ...known,
-    published: known.published ?? false,
-  };
 }
 
 /**

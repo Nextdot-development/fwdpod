@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { DevRecord } from '../../content/devs';
+import { teamPath } from '../../content/record-templates';
 import { card } from '../marketing/ui';
 import { SHOW_UNPUBLISHED } from '../../config/unpublished';
 import { hasMissingFact, isFilled } from './rules';
@@ -9,7 +10,7 @@ export default function TeamCard({ record }: { record: DevRecord }) {
   const { photo, fullName: name, role, slug, linkedin } = record;
   const ready = record.published && record.consentOnFile && !hasMissingFact(photo, name, role, slug, linkedin);
   if (!ready && !SHOW_UNPUBLISHED) return null;
-  const href = `/team/${slug}`;
+  const href = teamPath(record);
 
   return (
     <article data-component="team-card" className={`${card} flex items-center gap-5`}>

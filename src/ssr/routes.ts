@@ -7,6 +7,7 @@ import { SOLUTION_BRIEFS } from '../content/solution-briefs';
 import { ABOUT_PAGE } from '../config/about-page';
 import { PUBLISHED_CASE_PAGES } from '../config/case-pages';
 import { NEW_POD_PAGES } from '../config/pod-pages';
+import { TEAM_PAGES } from '../config/team-pages';
 import { TRUST_PAGE } from '../config/trust-page';
 import { STAGING_PAGES_ENABLED } from '../config/staging';
 
@@ -106,6 +107,8 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
     ...(TRUST_PAGE ? [{ path: TRUST_PAGE.path, lastmod: TRUST_PAGE.updated }] : []),
     // Case study pages, one per published CASE record
     ...PUBLISHED_CASE_PAGES.map(page => ({ path: page.path, lastmod: page.byline.updated })),
+    // Engineer pages, one per DEV record published with consent
+    ...TEAM_PAGES.map(page => ({ path: page.path, lastmod: page.updated })),
     // New pod pages, once published
     ...NEW_POD_PAGES.map(page => ({ path: page.path, lastmod: page.byline.updated })),
     // The remaining solution pages: noindex until SOLUTION_PAGES_INDEXABLE is set
