@@ -11,10 +11,13 @@
  */
 import { SHOW_UNPUBLISHED } from '../../config/unpublished';
 
+// Written so that this file puts no literal double bracket in the public JavaScript
+const GAP = /\[{2}/;
+
 /** True when any of the values still holds a [[...]] placeholder. */
 export function hasMissingFact(...values: unknown[]): boolean {
   return values.some(value => {
-    if (typeof value === 'string') return value.includes('[[');
+    if (typeof value === 'string') return GAP.test(value);
     if (Array.isArray(value)) return hasMissingFact(...value);
     if (value && typeof value === 'object') return hasMissingFact(...Object.values(value));
     return false;

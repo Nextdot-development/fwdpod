@@ -8,7 +8,7 @@
  * record still has one (src/content/record-checks.ts).
  *
  * Don't import this file from a component: the whole list, client names
- * included, would end up in the public JavaScript. Use record-templates.ts.
+ * included, would end up in the public JavaScript. Types are fine.
  */
 import type { DevId } from './devs';
 import { emptyCase } from './record-templates';

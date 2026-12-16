@@ -1,7 +1,7 @@
 /**
- * Empty CASE and DEV records, and the address of an engineer's page. Kept apart
- * from the records themselves (cases.ts, devs.ts) so that components can import
- * this file without pulling unpublished records into the public JavaScript.
+ * Empty CASE and DEV records. Kept apart from the records themselves (cases.ts,
+ * devs.ts) for the staging page. Don't import this file from any other
+ * component: its [[...]] text would end up in the public JavaScript.
  */
 import type { CaseId, CaseRecord } from './cases';
 import type { DevId, DevRecord } from './devs';
@@ -68,13 +68,4 @@ export function emptyCase(id: CaseId, known: Partial<CaseRecord> = {}): CaseReco
     ...known,
     published: known.published ?? false,
   };
-}
-
-/**
- * The address of an engineer's page, used by the page and by every link to it.
- * A record with no slug yet is at /team/<id>, e.g. /team/dev-00; that only
- * happens in a local review, since a published record must have a slug.
- */
-export function teamPath({ id, slug }: Pick<DevRecord, 'id' | 'slug'>): string {
-  return `/team/${slug.includes('[[') ? id.toLowerCase() : slug}`;
 }

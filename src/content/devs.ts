@@ -8,7 +8,7 @@
  * or repeated slug (src/content/record-checks.ts). Every record starts unpublished.
  *
  * Don't import this file from a component: the whole list, unpublished records
- * included, would end up in the public JavaScript. Use record-templates.ts.
+ * included, would end up in the public JavaScript. Types are fine.
  */
 import type { CaseId } from './cases';
 import { DEFAULT_BASED_AT, emptyDev } from './record-templates';

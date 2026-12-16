@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import type { DevRecord } from '../../content/devs';
-import { teamPath } from '../../content/record-templates';
+import { teamPath } from '../../content/team-path';
 import { card } from '../marketing/ui';
 import { SHOW_UNPUBLISHED } from '../../config/unpublished';
-import { hasMissingFact, isFilled } from './rules';
+import PersonPhoto from './PersonPhoto';
+import { hasMissingFact } from './rules';
 
 /** Photo, name, role and LinkedIn of a DEV record, linking to /team/<slug>. */
 export default function TeamCard({ record }: { record: DevRecord }) {
@@ -14,19 +15,7 @@ export default function TeamCard({ record }: { record: DevRecord }) {
 
   return (
     <article data-component="team-card" className={`${card} flex items-center gap-5`}>
-      {isFilled(photo) ? (
-        <img
-          src={photo}
-          alt={name}
-          width={72}
-          height={72}
-          className="h-[72px] w-[72px] shrink-0 rounded-full object-cover bg-zinc-100"
-          loading="lazy"
-        />
-      ) : (
-        // Review only: a published record always has a photo
-        <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full bg-zinc-100 text-[10px] text-[#555555]">{photo}</span>
-      )}
+      <PersonPhoto photo={photo} name={name} />
       <div className="space-y-1 min-w-0">
         <h3 className="text-base font-semibold text-[#0A0A0A]">
           <Link to={href} className="hover:text-[#0066FF]">{name}</Link>

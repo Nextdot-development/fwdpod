@@ -21,7 +21,7 @@ export default function CaseStudyCard({ record }: { record: CaseRecord }) {
         </div>
         <div className="space-y-1">
           <dt className={label}>First live release</dt>
-          <dd className="text-sm text-[#0A0A0A]">{weeks ?? '[[weeks]]'} {weeks === 1 ? 'week' : 'weeks'}</dd>
+          <dd className="text-sm text-[#0A0A0A]">{weeks ?? (SHOW_UNPUBLISHED ? '[[weeks]]' : null)} {weeks === 1 ? 'week' : 'weeks'}</dd>
         </div>
         <div className="space-y-1 sm:col-span-2">
           <dt className={label}>Result</dt>

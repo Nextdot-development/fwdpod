@@ -16,7 +16,7 @@ import type { KeyFact } from '../components/seo/KeyFactsTable';
 import { META_DESCRIPTION_MAX } from './case-page-sources';
 import { CASES, publicCase, type CaseRecord } from './cases';
 import { DEVS, type DevRecord, type LabelledLink } from './devs';
-import { teamPath } from './record-templates';
+import { teamPath } from './team-path';
 
 /** What the page receives: only text that may be shown. */
 export interface TeamPage {
@@ -27,6 +27,8 @@ export interface TeamPage {
   fullName: string;
   role: string;
   basedAt: string;
+  /** Site path or absolute URL of a square photo. */
+  photo: string;
   summary: string;
   keyFacts: KeyFact[];
   certifications: LabelledLink[];
@@ -65,6 +67,7 @@ export function resolveTeamPages(
       fullName: dev.fullName,
       role: dev.role,
       basedAt: dev.basedAt,
+      photo: dev.photo,
       summary: dev.summary,
       keyFacts: [
         { fact: 'Years in software', value: number(dev.yearsInSoftware, 'years in software') },

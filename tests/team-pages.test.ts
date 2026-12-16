@@ -49,7 +49,7 @@ test('title is name and role; the description is cut at a word, 160 characters a
 test('a full page: everything in order, only published cases, the client unnamed', () => {
   const out = view();
   let from = 0;
-  for (const part of ['href="/about#team"', 'aria-current="page">Sample Person', '<h1', 'Sample role · Based at AI Capability Center, Jamshedpur', 'Sample summary.',
+  for (const part of ['href="/about#team"', 'aria-current="page">Sample Person', '<img src="/p.jpg" alt="Sample Person"', '<h1', 'Sample role · Based at AI Capability Center, Jamshedpur', 'Sample summary.',
     'Years in software', '>8<', 'Years in AI', '>4<', 'Based at', 'Overlap hours', '4 hours', 'Available for', 'A1, A2', 'Core skills', 'S1, S2', 'Models and platforms', 'M1, M2',
     '>Certifications<', '<a href="https://cert.example/1" target="_blank" rel="noopener noreferrer"', 'Cert one',
     '>Systems shipped<', 'Live case', '>Public work<', 'https://talk.example/1', 'Talk one', '>Links<', 'https://linkedin.example/in/x', 'https://github.example/x', 'data-component="cta"']) {
@@ -65,6 +65,7 @@ test('empty sections and a missing GitHub are hidden', () => {
   const out = view({ certifications: [], publicWork: [], systemsShipped: ['CASE-02'], github: null });
   for (const text of ['Certifications', 'Systems shipped', 'Public work', 'GitHub', 'Review note']) assert.ok(!out.includes(text), text);
   assert.ok(out.includes('LinkedIn'));
+  assert.ok(!view({ photo: '[[photo]]' }).includes('<img'), 'no photo while it is missing');
 });
 
 test('the team card links to the address of the page', () => {

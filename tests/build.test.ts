@@ -17,6 +17,7 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { findPlaceholders } from './js-placeholders';
 import { rowToPost, type CmsRow } from '../src/cms/cmsPost';
 import { ABOUT_PAGE_SOURCE } from '../src/content/about-page-source';
 import { HOME_GATED_SECTIONS } from '../src/content/home-gated-sections';
@@ -91,8 +92,8 @@ before(() => {
   // The build without the Supabase fetch, so the fixture file is what it reads.
   execSync(
     'npx vite build --logLevel error && npx vite build --ssr src/entry-server.tsx --outDir dist-ssr --logLevel error && node scripts/prerender.mjs && node scripts/check-no-secrets.mjs',
-    // The review switch is on here on purpose: a build must ignore it
-    { cwd: root, stdio: 'pipe', env: { ...process.env, SHOW_UNPUBLISHED: '1' } }
+    // A production build. The review switch is on here on purpose: a build must ignore it
+    { cwd: root, stdio: 'pipe', env: { ...process.env, VERCEL_ENV: 'production', SHOW_UNPUBLISHED: '1' } }
   );
 });
 
@@ -376,8 +377,7 @@ test('a build ignores SHOW_UNPUBLISHED=1: no gated home copy in the HTML or the 
   assert.ok(html.includes('Senior AI engineers from India.'), 'the current hero is live');
   assert.ok(!html.includes('[['));
   const { hero, people, results, start, faq } = HOME_GATED_SECTIONS;
-  // Two other FAQ answers are also sample text on the staging page, so they are left out
-  const copy = [hero.heading, hero.subline, people.heading, results.heading, start.heading, '[[price from]]', '[[pilot fee]]', ...faq.items.slice(0, 2).map(i => i.answer)];
+  const copy = [hero.heading, hero.subline, people.heading, results.heading, start.heading, '[[price from]]', '[[pilot fee]]', ...faq.items.map(i => i.answer)];
   const assets = path.join(dist, 'assets');
   const js = fs.readdirSync(assets).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(assets, f), 'utf8')).join('\n');
   for (const text of copy) {
@@ -450,4 +450,24 @@ test('a build has no /team/* pages while every DEV record is unpublished, and no
   for (const text of [...DEVS.map(d => d.id), ...CASES.map(c => c.id), 'Ayush', '/team/dev-0', '[[years in']) {
     assert.ok(!js.includes(text), `in the JavaScript: ${text}`);
   }
+});
+
+test('the production JavaScript has no "[[" in any text, and no staging page', () => {
+  const assets = path.join(dist, 'assets');
+  const files = fs.readdirSync(assets).filter(f => f.endsWith('.js'));
+  assert.ok(files.length >= 3);
+  for (const file of files) {
+    const js = fs.readFileSync(path.join(assets, file), 'utf8');
+    assert.deepEqual(findPlaceholders(js), [], file);
+    for (const text of ['Staging only.', 'Sample Engineer', 'Review note']) assert.ok(!js.includes(text), `${file}: ${text}`);
+  }
+  assert.ok(!fs.existsSync(path.join(dist, '_pages', 'staging')));
+});
+
+test('the "[[" check finds placeholders in text, skips code, and allows only the one article', () => {
+  assert.equal(findPlaceholders('const a = "[[weeks]]", b = `x ${a} [[y]]`, c = `[[z]]`;').length, 3);
+  assert.deepEqual(findPlaceholders('const a = [["path", {}]], b = /[[]x/, c = new Map([[1, 2]]);'), []);
+  const posts = (slug: string) => `const p = JSON.parse(${JSON.stringify(JSON.stringify([{ slug, markdown: 'np.array([[1, 1]])' }]))});`;
+  assert.deepEqual(findPlaceholders(posts('inter-annotator-agreement')), []);
+  assert.equal(findPlaceholders(posts('another-article')).length, 1);
 });

@@ -1,5 +1,5 @@
 /**
- * The engineer page template. Order: breadcrumb, H1, role and base, summary, key facts,
+ * The engineer page template. Order: breadcrumb, photo, H1, role and base, summary, key facts,
  * certifications, systems shipped, public work, links, call to action.
  * Built from a DEV record by src/content/team-page-sources.ts.
  */
@@ -12,6 +12,7 @@ import { h2Class, sectionClass } from './marketing/ui';
 import CallToAction from './seo/CallToAction';
 import CaseStudyCard from './seo/CaseStudyCard';
 import KeyFactsTable from './seo/KeyFactsTable';
+import PersonPhoto from './seo/PersonPhoto';
 
 const linkClass = 'text-base font-semibold text-[#0066FF] hover:underline';
 
@@ -32,11 +33,14 @@ export default function TeamPageView({ page }: { page: TeamPage }) {
 
       <section aria-labelledby="person-heading" className="pt-2 pb-12 md:pb-16 space-y-6">
         <Breadcrumb links={[{ label: 'About', href: '/about#team' }]} name={fullName} />
-        <div className="space-y-3">
-          <h1 id="person-heading" className="max-w-3xl text-4xl md:text-5xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.08] text-balance">
-            {fullName}
-          </h1>
-          <p className="text-base text-[#555555]">{`${page.role} · Based at ${page.basedAt}`}</p>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6">
+          <PersonPhoto photo={page.photo} name={fullName} large />
+          <div className="space-y-3">
+            <h1 id="person-heading" className="max-w-3xl text-4xl md:text-5xl font-display font-medium tracking-tight text-[#0A0A0A] leading-[1.08] text-balance">
+              {fullName}
+            </h1>
+            <p className="text-base text-[#555555]">{`${page.role} · Based at ${page.basedAt}`}</p>
+          </div>
         </div>
         <p className="max-w-3xl text-base md:text-lg text-[#0A0A0A] leading-relaxed">{page.summary}</p>
         <KeyFactsTable rows={page.keyFacts} />

@@ -26,7 +26,7 @@ test('pod table: turning the column on while a cell holds [[...]] fails the buil
 });
 
 test('pod table: turning the column on once every cell is filled shows it', () => {
-  const rows = POD_TABLE_ROWS.map(row => ({ ...row, firstLiveRelease: row.firstLiveRelease.replace('[[weeks]]', '4 weeks') }));
+  const rows = POD_TABLE_ROWS.map(row => ({ ...row, firstLiveRelease: row.firstLiveRelease ?? '4 weeks' }));
   const html = render({ rows, showFirstLiveRelease: true });
   assert.match(html, /<th scope="col"[^>]*>First live release<\/th>/);
   assert.match(html, /<td[^>]*>Week 1 handover<\/td>/);
