@@ -8,7 +8,7 @@ import { CTA_SETTINGS } from '../src/content/cta-settings';
 test('top menu items: order, labels and targets', () => {
   assert.deepEqual(TOP_MENU_ITEMS.map(i => [i.label, i.href]), [
     ['Case studies', '/case-studies'],
-    ['Pricing', '/how-to-engage'],
+    ['How to engage', '/how-to-engage'],
     ['How we work', '/how-we-work'],
     ['Trust Center', '/security'],
     ['About', '/about'],

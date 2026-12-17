@@ -248,7 +248,7 @@ test('top menu in the built home page: Solutions, then the six items in order', 
   const topLevel = linksIn(nav).filter(([, href]) => !href.startsWith('/solutions/') && href !== '/our-solutions');
   assert.deepEqual(topLevel, [
     ['Case studies', '/case-studies'],
-    ['Pricing', '/how-to-engage'],
+    ['How to engage', '/how-to-engage'],
     ['How we work', '/how-we-work'],
     ['Trust Center', '/security'],
     ['About', '/about'],

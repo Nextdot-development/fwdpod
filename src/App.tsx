@@ -282,7 +282,7 @@ export default function App() {
           {/* Desktop nav — all NavLinks render as <a href="..."> */}
           {/* From 1024px (lg); below that the three-dot menu holds the same items.
               Tighter gaps at lg so it fits on one line at 1024px, full spacing from 1280px (xl). */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-5 xl:gap-8 text-xs font-medium text-[#555555]">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-3.5 min-[1100px]:gap-5 xl:gap-8 text-xs font-medium text-[#555555]">
             <SolutionsMenu />
             {TOP_MENU_ITEMS.map(item => (
               <NavLink key={item.href} to={item.href} className={desktopNavClass} onClick={() => trackNavClick(item.label, item.href)}>
